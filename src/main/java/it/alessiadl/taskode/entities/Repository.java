@@ -1,0 +1,31 @@
+package it.alessiadl.taskode.entities;
+
+
+import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import org.hibernate.validator.constraints.URL;
+
+@Table(name="Repository",schema="devtaskmanager")
+@Getter
+@Setter
+@ToString
+@EqualsAndHashCode
+@Entity
+public class Repository {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name="repoID",nullable=false)
+    private int id;
+
+    @URL
+    @Column(name="url",nullable=false,length=255)
+    private String url;
+
+    @ManyToOne
+    @JoinColumn(name="teamID",nullable=false)
+    private Team team;
+}
