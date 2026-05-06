@@ -8,4 +8,7 @@ import java.util.List;
 
 @Repository
 public interface UserRepository extends JpaRepository<User,Integer> {
+    List<User> findById(int id);
+    List<User> findByUsername(String username);
+
 }
