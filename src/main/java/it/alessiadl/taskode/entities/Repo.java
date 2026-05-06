@@ -8,13 +8,15 @@ import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.validator.constraints.URL;
 
+import java.util.List;
+
 @Table(name="Repository",schema="devtaskmanager")
 @Getter
 @Setter
 @ToString
 @EqualsAndHashCode
 @Entity
-public class Repository {
+public class Repo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,4 +30,7 @@ public class Repository {
     @ManyToOne
     @JoinColumn(name="teamID",nullable=false)
     private Team team;
+
+    @OneToMany(mappedBy = "repository")
+    private List<Task> tasks;
 }

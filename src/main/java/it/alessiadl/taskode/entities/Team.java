@@ -17,15 +17,15 @@ import java.util.List;
 public class Team {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
-    @Column(name="teamID",nullable=false)
+    @Column(name="id",nullable=false)
     private int id;
 
-    @Column(name="teamName",nullable=false,length=50)
+    @Column(name="name",nullable=false,length=50)
     private String name;
 
     @OneToMany(mappedBy = "team")
     private List<TeamMember> members;
 
     @OneToMany(mappedBy="team")
-    private List<Repository> repositories;
+    private List<Repo> repositories;
 }

@@ -16,7 +16,7 @@ import lombok.ToString;
 public class User {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
-    @Column(name="userID",nullable=false)
+    @Column(name="id",nullable=false)
     private int id;
 
     @Column(name="username",nullable=false,length=50,unique=true)

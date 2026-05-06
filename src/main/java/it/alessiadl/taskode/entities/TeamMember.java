@@ -17,7 +17,7 @@ public class TeamMember {
 
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
-    @Column(name="teamMemberID")
+    @Column(name="id")
     private int id;
 
     @ManyToOne

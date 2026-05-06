@@ -1,7 +1,5 @@
 package it.alessiadl.taskode.entities;
 
-
-import it.alessiadl.taskode.entities.compositeKeys.*;
 import it.alessiadl.taskode.entities.enumerations.*;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
@@ -21,30 +19,31 @@ import java.time.LocalDateTime;
 
 public class Task {
 
-    @EmbeddedId
-    private TaskPKs id;
+    @Id
+    @Column(name="num",nullable=false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int num;
 
-    @MapsId("repository")
     @ManyToOne
-    @JoinColumn(name="repoID")
-    private Repository repository;
+    @JoinColumn(name="repoID",nullable=false)
+    private Repo repository;
 
-    @Column(name="taskName",nullable = false,length=50)
+    @Column(name="name",nullable = false,length=50)
     private String name;
 
-    @Column(name="taskDescription",nullable = true,length=255)
+    @Column(name="description",nullable = true,length=255)
     private String description;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="taskStatus",nullable = false)
+    @Column(name="status",nullable = false)
     private Status status;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="taskPriority",nullable = false)
+    @Column(name="priority",nullable = false)
     private Priority priority;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="taskDifficulty",nullable = false)
+    @Column(name="difficulty",nullable = false)
     private Difficulty difficulty;
 
     @Column(name="dueDate",nullable = true)
