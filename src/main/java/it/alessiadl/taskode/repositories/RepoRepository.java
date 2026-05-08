@@ -13,4 +13,6 @@ public interface RepoRepository extends JpaRepository<Repo,Integer> {
     List<Repo> findByUrl(String url);
     List<Repo> findByTeam(Team team);
     List<Repo> findById(int id);
+
+    boolean existsByUrl(String url);
 }

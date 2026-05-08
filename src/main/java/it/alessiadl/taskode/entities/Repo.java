@@ -20,7 +20,7 @@ public class Repo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name="repoID",nullable=false)
+    @Column(name="id",nullable=false)
     private int id;
 
     @URL

@@ -14,4 +14,10 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember,Integer> 
     List<TeamMember> findByRole(Role role);
     List<TeamMember> findByUser(User user);
     List<TeamMember> findByTeam(Team team);
+
+    List<TeamMember> findByTeamAndUser(Team team,User user);
+
+    List<TeamMember> findByUserAndRole(User user, Role role);
+
+    boolean existsByTeamAndUser(Team team, User user);
 }
