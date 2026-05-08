@@ -78,4 +78,14 @@ public class TeamService {
         TeamMember member=members.get(0);
         member.setRole(role);
     }
+
+    @Transactional(readOnly = true)
+    public Team getTeamById(int teamId){
+        List<Team> teams=teamRepository.findById(teamId);
+        if(teams.isEmpty())
+            throw new RuntimeException("Team non esistente");
+        return teams.get(0);
+    }
+
+
 }

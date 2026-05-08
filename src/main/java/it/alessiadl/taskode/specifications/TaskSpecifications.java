@@ -55,7 +55,7 @@ public class TaskSpecifications {
             LocalDateTime now = LocalDateTime.now();
             LocalDateTime then = now.plusDays(days);
 
-            return criteriabuilder.between(root.get("dueTo"),now,then);
+            return criteriabuilder.between(root.get("dueDate"),now,then);
         };
     }
 

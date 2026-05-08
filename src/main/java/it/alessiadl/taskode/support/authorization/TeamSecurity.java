@@ -15,12 +15,13 @@ public class TeamSecurity {
     @Autowired
     private TeamMemberRepository teamMemberRepository;
 
-    public boolean isOwner(Team team, User user){
-        List<TeamMember> members = teamMemberRepository.findByTeamAndUser(team,user);
+    public boolean isOwner(int teamId, int userId){
+        List<TeamMember> members = teamMemberRepository.findByTeamIdAndUserId(teamId,userId);
+
         if(members.isEmpty()){
             return false;
         }
-        return members.get(0).getRole()== Role.OWNER;
+        return members.get(0).getRole()== Role.DEV_SENIOR || members.get(0).getRole()==Role.OWNER;
     }
 
     public boolean isJunior(Team team, User user){
@@ -31,11 +32,12 @@ public class TeamSecurity {
         return members.get(0).getRole()== Role.DEV_JUNIOR;
     }
 
-    public boolean isSenior(Team team, User user){
-        List<TeamMember> members = teamMemberRepository.findByTeamAndUser(team,user);
+    public boolean isOwnerOrSenior(int teamId, int userId){
+        List<TeamMember> members = teamMemberRepository.findByTeamIdAndUserId(teamId,userId);
+
         if(members.isEmpty()){
             return false;
         }
-        return members.get(0).getRole()== Role.DEV_SENIOR;
+        return members.get(0).getRole()== Role.DEV_SENIOR || members.get(0).getRole()==Role.OWNER;
     }
 }
