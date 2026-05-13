@@ -10,9 +10,12 @@ import it.alessiadl.taskode.entities.enumerations.Status;
 import it.alessiadl.taskode.repositories.RepoRepository;
 import it.alessiadl.taskode.repositories.TaskRepository;
 import it.alessiadl.taskode.repositories.TeamMemberRepository;
-import it.alessiadl.taskode.repositories.UserRepository;
 import it.alessiadl.taskode.specifications.TaskSpecifications;
+import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import it.alessiadl.taskode.support.exceptions.CancelledTaskException;
+import it.alessiadl.taskode.support.exceptions.MemberNotFoundException;
+import it.alessiadl.taskode.support.exceptions.TaskAlreadyAssignedException;
+import it.alessiadl.taskode.support.exceptions.TaskNotInReviewException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -31,53 +34,55 @@ public class TaskService {
     private TeamMemberRepository teamMemberRepository;
 
     @Transactional(readOnly = false)
-    public void addTask(Task task, int repoId, int assignerId){
-        Repo repo=repoRepository.getReferenceById(repoId);
-        TeamMember assigner=teamMemberRepository.getReferenceById(assignerId);
-        if(!assigner.getTeam().equals(repo.getTeam()))
-            throw new RuntimeException("Il team dell'assegnatario e della repository non coincidono");
-
-        task.setRepository(repo);
+    public void addTask(Task task, int repoId){
+        String username= SecurityUtils.getUsername();
+        Repo repository=repoRepository.findById(repoId)
+                .orElseThrow(()->new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
+        TeamMember assigner=teamMemberRepository.findByUserUsernameAndTeam(username,repository.getTeam())
+                .orElseThrow(()->new RuntimeException("ERROR_NOT_MEMBER"));
+        task.setRepository(repository);
         task.setAssigner(assigner);
         taskRepository.save(task);
+    }
+    @Transactional(readOnly = false)
+    public void acceptTask(Task task){
+        String username=SecurityUtils.getUsername();
+        Team team=task.getRepository().getTeam();
+        TeamMember assignedTo = teamMemberRepository.findByUserUsernameAndTeam(username,team)
+                .orElseThrow(()->new RuntimeException("ERROR_NOT_ASSIGNED"));
+
+        if(task.getStatus()==Status.CANCELLED) throw new CancelledTaskException("ERROR_CANCELLED_TASK");
+        if(task.getAssignedTo()!=null) throw new TaskAlreadyAssignedException("ERROR_ALREADY_ASSIGNED");
+
+
+        task.setAssignedTo(assignedTo);
+        task.setStatus(Status.IN_PROGRESS);
+
+        taskRepository.save(task);
 
     }
     @Transactional(readOnly = false)
-    public void acceptTask(Task task,int assignedToId){
-        TeamMember assignedTo = getMemberInTeam(task, assignedToId);
-        task.setAssignedTo(assignedTo);
-        task.setStatus(Status.IN_PROGRESS);
-        taskRepository.save(task);
-    }
-    @Transactional(readOnly = false)
-    public void goToReview(Task task,int assignedToId){
-        TeamMember assignedTo = getMemberInTeam(task, assignedToId);
-        task.setAssignedTo(assignedTo);
+    public void goToReview(Task task){
+        Integer userId=SecurityUtils.getUserId();
+        if(task.getAssignedTo()==null) throw new RuntimeException("ERROR_NOT_ASSIGNED");
+        if(task.getAssignedTo().getUser().getId()!=userId) throw new RuntimeException("ERROR_NOT_AUTHORIZED");
+
         task.setStatus(Status.REVIEW);
         taskRepository.save(task);
     }
 
-    private TeamMember getMemberInTeam(Task task, int memberId) { //logica duplicata in goToReview e addTask
-        //dove si cerca di verificare che il task sia cancellato e il team del task sia uguale
-        //al team dell'utente
-        if (task.getStatus() == Status.CANCELLED) {
-            throw new CancelledTaskException("Non puoi operare su un task cancellato");
-        }
-        TeamMember member = teamMemberRepository.getReferenceById(memberId);
-        if (!task.getRepository().getTeam().equals(member.getTeam()))
-            throw new RuntimeException("Il team del task e il team dell'assegnante non coincidono");
-        return member;
+    @Transactional(readOnly = false)
+    public void approveReview(Task task){
+        if (task.getStatus() == Status.CANCELLED) throw new CancelledTaskException("ERROR_CANCELLED_TASK");
+        if (task.getStatus() != Status.REVIEW) throw new TaskNotInReviewException("ERROR_TASK_NOT_IN_REVIEW");
+        task.setStatus(Status.COMPLETED);
+        taskRepository.save(task);
     }
     @Transactional(readOnly = false)
-    public void reviewTask(Task task,boolean acceptance){
-        if (task.getStatus() == Status.CANCELLED) {
-            throw new CancelledTaskException("Non puoi operare su un task cancellato");
-        }
-        if(acceptance){
-            task.setStatus(Status.COMPLETED);
-        } else {
-            task.setStatus(Status.IN_PROGRESS);
-        }
+    public void rejectReview(Task task){
+        if (task.getStatus() == Status.CANCELLED) throw new CancelledTaskException("ERROR_CANCELLED_TASK");
+        if (task.getStatus() != Status.REVIEW) throw new TaskNotInReviewException("ERROR_TASK_NOT_IN_REVIEW");
+        task.setStatus(Status.IN_PROGRESS);
         taskRepository.save(task);
     }
 

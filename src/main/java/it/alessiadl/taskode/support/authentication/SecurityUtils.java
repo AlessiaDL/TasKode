@@ -6,14 +6,30 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 
-public class Utils {
+public class SecurityUtils {
+
+    private static Jwt getJwtToken(){
+        JwtAuthenticationToken authenticationToken = (JwtAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+        return (Jwt) authenticationToken.getCredentials();
+    }
 
     public static String getEmail() {
-        JwtAuthenticationToken authenticationToken = (JwtAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-        Jwt jwt = (Jwt) authenticationToken.getCredentials();
+        Jwt jwt=getJwtToken();
         String email = (String) jwt.getClaims().get("email");
         return email;
     }
+
+    public static String getUsername(){
+        Jwt jwt=getJwtToken();
+        return jwt.getClaim("preferred_username");
+    }
+
+    public static Integer getUserId() {
+        Jwt jwt = getJwtToken();
+        return (Integer) jwt.getClaims().get("userId");
+    }
+
+
 
 
 }

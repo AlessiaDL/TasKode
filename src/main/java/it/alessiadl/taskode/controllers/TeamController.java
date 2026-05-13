@@ -5,7 +5,7 @@ import it.alessiadl.taskode.entities.enumerations.Role;
 import it.alessiadl.taskode.services.*;
 import it.alessiadl.taskode.support.ResponseMessage;
 import it.alessiadl.taskode.support.exceptions.MemberAlreadyExistsException;
-import it.alessiadl.taskode.support.exceptions.MemberNonExistentException;
+import it.alessiadl.taskode.support.exceptions.MemberNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,8 +14,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-@Controller
-@RequestMapping("/team")
+//@RestController
+//@RequestMapping("/team")
 public class TeamController {
     @Autowired
     private TeamService teamService;
@@ -56,13 +56,13 @@ public class TeamController {
             Team team=teamService.getTeamById(teamId);
             teamService.removeMember(team,user);
             return new ResponseEntity<>(new ResponseMessage("Membro rimosso"),HttpStatus.OK);
-        }catch(MemberNonExistentException e){
+        }catch(MemberNotFoundException e){
             return new ResponseEntity<>(new ResponseMessage(e.getMessage()),HttpStatus.BAD_REQUEST);
         }
     }
 
     @PostMapping("/{teamId}/repository")
-    @PreAuthorize("@teamSecurity.isOwner(#teamId,#requesterId)")
+    @PreAuthorize("@Utils.getRole()==Role.OWNER")
     public ResponseEntity<?> addRepository(@PathVariable("teamId") int teamId,
                                            @RequestParam int requesterId,
                                            @RequestParam int repoId){

@@ -9,8 +9,8 @@ import it.alessiadl.taskode.repositories.RepoRepository;
 import it.alessiadl.taskode.repositories.TeamMemberRepository;
 import it.alessiadl.taskode.repositories.TeamRepository;
 import it.alessiadl.taskode.repositories.UserRepository;
-import it.alessiadl.taskode.support.exceptions.MemberAlreadyExistsException;
-import it.alessiadl.taskode.support.exceptions.MemberNonExistentException;
+import it.alessiadl.taskode.support.authentication.SecurityUtils;
+import it.alessiadl.taskode.support.exceptions.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,23 +29,26 @@ public class TeamService {
     private RepoRepository repoRepository;
 
     @Transactional(readOnly = false)
-    public Team createTeam(String name, User user){
+    public Team createTeam(String name){
         Team team=new Team();
         team.setName(name);
-        teamRepository.save(team);
+        Team savedTeam=teamRepository.save(team);
 
         TeamMember owner=new TeamMember();
-        owner.setUser(user);
-        owner.setTeam(team);
+        Integer userId= SecurityUtils.getUserId();
+        owner.setUser(userRepository.getReferenceById(userId));
+        owner.setTeam(savedTeam);
         owner.setRole(Role.OWNER);
         teamMemberRepository.save(owner);
 
-        return team;
+        return savedTeam;
     }
     @Transactional(readOnly = false)
-    public void addMember(Team team,User user) throws MemberAlreadyExistsException {
+    public void addMember(int teamId,int userId) throws MemberAlreadyExistsException {
+        User user=userRepository.getReferenceById(userId);
+        Team team=teamRepository.getReferenceById(teamId);
         if(teamMemberRepository.existsByTeamAndUser(team,user))
-            throw new MemberAlreadyExistsException("Utente già presente");
+            throw new MemberAlreadyExistsException("ERROR_MEMBER_ALREADY_IN_TEAM");
         TeamMember member=new TeamMember();
         member.setUser(user);
         member.setTeam(team);
@@ -54,37 +57,41 @@ public class TeamService {
         teamMemberRepository.save(member);
     }
     @Transactional(readOnly = false)
-    public void removeMember(Team team, User user) throws MemberNonExistentException{
-        List<TeamMember> member=teamMemberRepository.findByTeamAndUser(team,user);
-        if (member.isEmpty()) {
-            throw new MemberNonExistentException("Utente non presente nel team");
-        }
-        teamMemberRepository.delete(member.get(0));
+    public void removeMember(int teamId,int userId) throws MemberNotFoundException {
+        User user=userRepository.getReferenceById(userId);
+        Team team=teamRepository.getReferenceById(teamId);
+        TeamMember member=teamMemberRepository.findByTeamAndUser(team,user)
+                .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
+        teamMemberRepository.delete(member);
     }
 
     @Transactional(readOnly=false)
-    public void addRepository(Team team, Repo repository){
-        if (repoRepository.existsByUrl(repository.getUrl())) {
-            throw new RuntimeException("Repository già utilizzata");
+    public void addRepository(int teamId, int repoId){
+        Repo repository=repoRepository.getReferenceById(repoId);
+        Team team=teamRepository.getReferenceById(teamId);
+        if (repository.getTeam()!=null) {
+            throw new RuntimeException("ERROR_REPO_ALREADY_USED");
         }
         repository.setTeam(team);
         repoRepository.save(repository);
     }
 
     @Transactional(readOnly = false)
-    public void changeMemberRole(Team team, User user, Role role){
-        List<TeamMember> members=teamMemberRepository.findByTeamAndUser(team,user);
-        if(members.isEmpty()) throw new RuntimeException("Membro non trovato nel team");
-        TeamMember member=members.get(0);
+    public void changeMemberRole(int teamId,int userId,Role role){
+        User user=userRepository.getReferenceById(userId);
+        Team team=teamRepository.getReferenceById(teamId);
+        TeamMember member=teamMemberRepository.findByTeamAndUser(team,user)
+                .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
         member.setRole(role);
+        teamMemberRepository.save(member);
     }
 
     @Transactional(readOnly = true)
     public Team getTeamById(int teamId){
-        List<Team> teams=teamRepository.findById(teamId);
-        if(teams.isEmpty())
-            throw new RuntimeException("Team non esistente");
-        return teams.get(0);
+        Team team=teamRepository.findById(teamId)
+                .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
+
+        return team;
     }
 
 

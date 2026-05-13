@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TaskRepository extends JpaRepository<Task,Integer>, JpaSpecificationExecutor<Task> {
@@ -19,6 +20,8 @@ public interface TaskRepository extends JpaRepository<Task,Integer>, JpaSpecific
     List<Task> findByDifficulty(Difficulty difficulty);
     List<Task> findByStatus(Status status);
     List<Task> findByRepository(Repo repository);
+    Optional<Task> findByNum(int id);
+
 
     //JpaSpecificationExecutor aggiunge in automatico findAll
 

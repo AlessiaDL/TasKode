@@ -3,6 +3,7 @@ package it.alessiadl.taskode.services;
 import it.alessiadl.taskode.entities.Repo;
 import it.alessiadl.taskode.entities.Team;
 import it.alessiadl.taskode.repositories.RepoRepository;
+import it.alessiadl.taskode.repositories.TeamRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,13 +14,18 @@ import java.util.List;
 public class RepoService {
     @Autowired
     private RepoRepository repoRepository;
+    @Autowired
+    private TeamRepository teamRepository;
 
     @Transactional(readOnly = false)
-    public Repo addRepository(Team team, Repo repository) {
-
-        if (repoRepository.existsByUrl(repository.getUrl())) {
-            throw new RuntimeException("Repository già utilizzata");
+    public Repo addRepository(int teamId, int repoId) {
+        Repo repository=repoRepository.findById(repoId)
+                .orElseThrow(()->new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
+        if (repository.getTeam()!=null) {
+            throw new RuntimeException("ERROR_REPOSITORY_ALREADY_USED");
         }
+        Team team=teamRepository.findById(teamId)
+                .orElseThrow(()->new RuntimeException("ERROR_TEAM_NOT_FOUND"));
 
         repository.setTeam(team);
         repoRepository.save(repository);
@@ -28,31 +34,29 @@ public class RepoService {
     }
 
     @Transactional(readOnly = true)
-    public List<Repo> getRepoByTeam(Team team) {
-        return repoRepository.findByTeam(team);
+    public List<Repo> getRepoByTeamId(int teamId) {
+        Team team=teamRepository.findById(teamId)
+                .orElseThrow(()->new RuntimeException("ERROR_TEAM_NOT_FOUND"));
+        List<Repo> repo=repoRepository.findByTeam(team);
+        return repo;
     }
 
     @Transactional(readOnly = true)
-    public Repo getRepoById(int id) {
+    public Repo getRepoById(int repoId) {
 
-        List<Repo> repos = repoRepository.findById(id);
+        Repo repo = repoRepository.findById(repoId)
+                .orElseThrow(()->new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
 
-        if (repos.isEmpty()) {
-            throw new RuntimeException("Repo non esistente");
-        }
 
-        return repos.get(0);
+        return repo;
     }
 
     @Transactional(readOnly = false)
-    public void deleteRepo(int id) {
+    public void deleteRepo(int repoId) {
 
-        List<Repo> repos = repoRepository.findById(id);
+        Repo repo = repoRepository.findById(repoId)
+                .orElseThrow(()->new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
 
-        if (repos.isEmpty()) {
-            throw new RuntimeException("Repo non esistente");
-        }
-
-        repoRepository.delete(repos.get(0));
+        repoRepository.delete(repo);
     }
 }

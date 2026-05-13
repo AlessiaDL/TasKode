@@ -1,6 +1,6 @@
 package it.alessiadl.taskode.controllers;
 
-import it.alessiadl.taskode.support.authentication.Utils;
+import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,7 +22,7 @@ public class CheckController {
     @PreAuthorize("hasAuthority('ROLE_USER')")
     @GetMapping("/logged")
     public ResponseEntity checkLogged() {
-        return new ResponseEntity("Check status ok, hi " + Utils.getEmail() + "!", HttpStatus.OK);
+        return new ResponseEntity("Check status ok, hi " + SecurityUtils.getEmail() + "!", HttpStatus.OK);
     }
 
 

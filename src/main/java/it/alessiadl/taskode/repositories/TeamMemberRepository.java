@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TeamMemberRepository extends JpaRepository<TeamMember,Integer> {
@@ -15,10 +16,11 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember,Integer> 
     List<TeamMember> findByUser(User user);
     List<TeamMember> findByTeam(Team team);
 
-    List<TeamMember> findByTeamAndUser(Team team,User user);
+    Optional<TeamMember> findByTeamAndUser(Team team,User user);
 
     List<TeamMember> findByUserAndRole(User user, Role role);
-    List<TeamMember> findByTeamIdAndUserId(int teamId,int userId);
+    Optional<TeamMember> findByTeamIdAndUserId(int teamId,int userId);
+    Optional<TeamMember> findByUserUsernameAndTeam(String username,Team team);
 
     boolean existsByTeamAndUser(Team team, User user);
 }

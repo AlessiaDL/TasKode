@@ -15,6 +15,7 @@ public class AccountingService {
     @Autowired
     private UserRepository userRepository;
 
+    //DA RIVEDERE
     @Transactional(readOnly = false, propagation = Propagation.REQUIRED)
     public User registerUser(User user) throws MailUserAlreadyExistsException {
         if ( userRepository.existsByEmail(user.getEmail()) ) {

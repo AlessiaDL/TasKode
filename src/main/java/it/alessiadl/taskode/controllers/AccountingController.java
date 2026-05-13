@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Controller
+//@RestController
 public class AccountingController {
     @Autowired
     private AccountingService accountingService;
@@ -29,7 +29,7 @@ public class AccountingController {
         }
     }
 
-    @GetMapping("/allUsers")
+    @GetMapping("/users")
     public List<User> getAll() {
         return accountingService.getAllUsers();
     }
