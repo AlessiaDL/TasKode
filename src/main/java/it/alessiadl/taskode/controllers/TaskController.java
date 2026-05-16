@@ -1,45 +1,89 @@
 package it.alessiadl.taskode.controllers;
 
 import it.alessiadl.taskode.entities.Task;
+import it.alessiadl.taskode.entities.enumerations.Difficulty;
+import it.alessiadl.taskode.entities.enumerations.Priority;
+import it.alessiadl.taskode.entities.enumerations.Status;
 import it.alessiadl.taskode.services.TaskService;
-import it.alessiadl.taskode.services.TeamMemberService;
-import it.alessiadl.taskode.services.TeamService;
+import it.alessiadl.taskode.support.ResponseMessage;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-//@RestController
-//@RequestMapping("/tasks")
+import java.time.LocalDateTime;
+import java.util.List;
+
+@RestController
+@RequestMapping("/teams/{teamId}/tasks")
 public class TaskController {
     @Autowired
     private TaskService taskService;
-    @Autowired
-    private TeamService teamService;
-    @Autowired
-    private TeamMemberService teamMemberService;
 
-    @PostMapping("/{taskId}")
-    @PreAuthorize("@TeamSecurity.isOwnerOrSenior(#teamId,#assignerId)")
-    public ResponseEntity<?> addTask(@RequestBody @Valid Task task,
-                                     @RequestParam int repoId,
-                                     @RequestParam int assignerId,
-                                     @RequestParam int teamId){
-        try{
-            taskService.addTask(task,repoId,assignerId);
-            return new ResponseEntity<>("Task creato",HttpStatus.OK);
-        }catch(RuntimeException e){
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
-
+    @PostMapping("/{repoId}")
+    @PreAuthorize("@teamSecurity.isOwnerOrSenior(#teamId)")
+    public ResponseEntity<Task> addTask(@RequestBody @Valid Task task,
+                                     @PathVariable int teamId,
+                                     @PathVariable int repoId){
+        Task savedTask=taskService.addTask(task,repoId);
+        return new ResponseEntity<>(savedTask,HttpStatus.CREATED);
     }
+
     @PostMapping("/{taskId}/accept")
-    public ResponseEntity<?> acceptTask(@RequestBody @Valid Task task,
-                                        @RequestParam int assignedToId,
-                                        @RequestParam int teamId){return new ResponseEntity<>("",HttpStatus.OK);}
+    @PreAuthorize("@teamSecurity.canAcceptTask(#teamId)")
+    public ResponseEntity<ResponseMessage> acceptTask(@PathVariable int taskId,
+                                                      @PathVariable int teamId){
+        taskService.acceptTask(taskId);
+        return new ResponseEntity<>(new ResponseMessage("task accepted"),HttpStatus.OK);
+    }
+
+    @PostMapping("/{taskId}/review")
+    @PreAuthorize("@teamSecurity.isMember(#teamId)")
+    public ResponseEntity<ResponseMessage> goToReview(@PathVariable int taskId,
+                                                      @PathVariable int teamId){
+        taskService.goToReview(taskId);
+        return new ResponseEntity<>(new ResponseMessage("task sent to review"),HttpStatus.OK);
+    }
+
+    @PostMapping("/{taskId}/approve")
+    @PreAuthorize("@teamSecurity.isOwnerOrSenior(#teamId)")
+    public ResponseEntity<ResponseMessage> approveReview(@PathVariable int taskId,
+                                                      @PathVariable int teamId){
+        taskService.approveReview(taskId);
+        return new ResponseEntity<>(new ResponseMessage("task review approved"),HttpStatus.OK);
+    }
+
+    @PostMapping("/{taskId}/reject")
+    @PreAuthorize("@teamSecurity.isOwnerOrSenior(#teamId)")
+    public ResponseEntity<ResponseMessage> rejectReview(@PathVariable int taskId,
+                                                         @PathVariable int teamId){
+        taskService.rejectReview(taskId);
+        return new ResponseEntity<>(new ResponseMessage("task review rejected"),HttpStatus.OK);
+    }
+
+    @PostMapping("/{taskId}/cancel")
+    @PreAuthorize("@teamSecurity.isOwnerOrSenior(#teamId)")
+    public ResponseEntity<ResponseMessage> cancelTask(@PathVariable int taskId,
+                                                        @PathVariable int teamId){
+        taskService.cancelTask(taskId);
+        return new ResponseEntity<>(new ResponseMessage("task cancelled"),HttpStatus.OK);
+    }
+
+    @GetMapping
+    @PreAuthorize("@teamSecurity.isMember(#teamId)")
+    public ResponseEntity<List<Task>> filterTasks(
+            @PathVariable int teamId,
+            @RequestParam(required = false) Status status,
+            @RequestParam(required = false) Priority priority,
+            @RequestParam(required = false) Difficulty difficulty,
+            @RequestParam(required = false) LocalDateTime from,
+            @RequestParam(required = false) LocalDateTime to) {
+        List<Task> tasks = taskService.filterTasks(status, priority, difficulty, from, to);
+        return new ResponseEntity<>(tasks, HttpStatus.OK);
+    }
+
 
 
 }

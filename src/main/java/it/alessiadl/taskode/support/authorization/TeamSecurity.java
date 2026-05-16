@@ -10,8 +10,7 @@ import it.alessiadl.taskode.repositories.TeamRepository;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
+import java.util.Optional;
 
 @Component("teamSecurity")
 public class TeamSecurity {
@@ -26,42 +25,50 @@ public class TeamSecurity {
 
     public boolean canCreateTask(int repoId) {
         String username = SecurityUtils.getUsername();
-        List<Repo> repo = repoRepository.findById(repoId);
-        if (repo.isEmpty()) return false;
-        List<TeamMember> members = teamMemberRepository.findByUserUsernameAndTeam(username, repo.get(0).getTeam());
-        if (members.isEmpty()) return false;
-        Role role = members.get(0).getRole();
+        Optional<Repo> repoOp = repoRepository.findById(repoId);
+        if(!repoOp.isPresent()) return false;
+        Repo repo=repoOp.get();
+        Optional<TeamMember> memberOp = teamMemberRepository.findByUserUsernameAndTeam(username,repo.getTeam());
+        if(!memberOp.isPresent()) return false;
+        TeamMember member=memberOp.get();
+        Role role = member.getRole();
         return !(role == Role.DEV_JUNIOR);
     }
 
     public boolean canAcceptTask(int taskId) {
         String username = SecurityUtils.getUsername();
-        List<Task> tasks = taskRepository.findByNum(taskId);
-        if (tasks.isEmpty()) return false;
-        Task task = tasks.get(0);
-        List<TeamMember> members = teamMemberRepository.findByUserUsernameAndTeam(username, task.getRepository().getTeam());
-
-        if (members.isEmpty()) return false;
-        TeamMember member = members.get(0);
-        if (task.getDifficulty() == Difficulty.MEDIUM || task.getDifficulty() == Difficulty.HARD) {
+        Optional<Task> taskOp = taskRepository.findByNum(taskId);
+        if(!taskOp.isPresent()) return false;
+        Task task=taskOp.get();
+        Optional<TeamMember> memberOp= teamMemberRepository.findByUserUsernameAndTeam(username, task.getRepository().getTeam());
+        if (!memberOp.isPresent()) return false;
+        TeamMember member=memberOp.get();
+        if (task.getDifficulty() == Difficulty.MEDIUM || task.getDifficulty() == Difficulty.HARD)
             return !(member.getRole() == Role.DEV_JUNIOR);
-        }
         return true;
     }
 
     public boolean isOwnerOrSenior(int teamId) {
         String username = SecurityUtils.getUsername();
-        List<TeamMember> members=teamMemberRepository.findByUserUsernameAndTeam(username,teamRepository.findById(teamId).get(0));
-        if (members.isEmpty()) return false;
-        Role role = members.get(0).getRole();
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamRepository.findById(teamId).get());
+        if (!memberOp.isPresent()) return false;
+        TeamMember member=memberOp.get();
+        Role role = member.getRole();
         return !(role == Role.DEV_JUNIOR);
     }
 
     public boolean isOwner(int teamId) {
         String username = SecurityUtils.getUsername();
-        List<TeamMember> members=teamMemberRepository.findByUserUsernameAndTeam(username,teamRepository.findById(teamId).get(0));
-        if (members.isEmpty()) return false;
-        Role role = members.get(0).getRole();
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamRepository.findById(teamId).get());
+        if (!memberOp.isPresent()) return false;
+        TeamMember member=memberOp.get();
+        Role role = member.getRole();
         return role == Role.OWNER;
+    }
+
+    public boolean isMember(int teamId) {
+        String username = SecurityUtils.getUsername();
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamRepository.findById(teamId).get());
+        return memberOp.isPresent();
     }
 }

@@ -66,13 +66,16 @@ public class TeamService {
     }
 
     @Transactional(readOnly=false)
-    public void addRepository(int teamId, int repoId){
-        Repo repository=repoRepository.getReferenceById(repoId);
-        Team team=teamRepository.getReferenceById(teamId);
-        if (repository.getTeam()!=null) {
-            throw new RuntimeException("ERROR_REPO_ALREADY_USED");
+    public void addRepository(int teamId, String repoURL){
+        if (repoRepository.existsByUrl(repoURL)) {
+            throw new RuntimeException("ERROR_REPO_URL_ALREADY_EXISTS");
         }
+        Repo repository=new Repo();
+
+        repository.setUrl(repoURL);
+        Team team=teamRepository.getReferenceById(teamId);
         repository.setTeam(team);
+
         repoRepository.save(repository);
     }
 

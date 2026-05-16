@@ -4,97 +4,59 @@ import it.alessiadl.taskode.entities.*;
 import it.alessiadl.taskode.entities.enumerations.Role;
 import it.alessiadl.taskode.services.*;
 import it.alessiadl.taskode.support.ResponseMessage;
-import it.alessiadl.taskode.support.exceptions.MemberAlreadyExistsException;
-import it.alessiadl.taskode.support.exceptions.MemberNotFoundException;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-//@RestController
-//@RequestMapping("/team")
+@RestController
+@RequestMapping("/teams")
 public class TeamController {
     @Autowired
     private TeamService teamService;
-    @Autowired
-    private AccountingService accountingService;
-    @Autowired
-    private RepoService repoService;
 
     @PostMapping
-    public ResponseEntity<?> createTeam(@RequestBody @Valid User user,
-                                        @RequestParam String name){
-        Team team= teamService.createTeam(name,user);
-        return new ResponseEntity<>(team, HttpStatus.OK);
+    public ResponseEntity<Team> createTeam(@RequestParam String name){
+        Team team= teamService.createTeam(name);
+        return new ResponseEntity<>(team, HttpStatus.CREATED);
     }
 
-    @PostMapping("/{teamId}/members")
-    @PreAuthorize("@teamSecurity.isOwnerOrSenior(#teamid,#requesterId)")
-    public ResponseEntity<?> addMember(@PathVariable int teamId,
-                                       @RequestParam int userId,
-                                       @RequestParam int requesterId) {
-        try{
-            User user=accountingService.getUserById(userId);
-            Team team=teamService.getTeamById(teamId);
-            teamService.addMember(team,user);
-            return new ResponseEntity<>(new ResponseMessage("Membro aggiunto"),HttpStatus.OK);
-        }catch(MemberAlreadyExistsException e){
-            return new ResponseEntity<>(new ResponseMessage(e.getMessage()),HttpStatus.BAD_REQUEST);
-        }
+    @PostMapping("/{teamId}/members/{userId}")
+    @PreAuthorize("@teamSecurity.isOwner(#teamId)")
+    public ResponseEntity<ResponseMessage> addMember(@PathVariable int teamId,
+                                       @PathVariable int userId) {
+            teamService.addMember(teamId,userId);
+            return new ResponseEntity<>(new ResponseMessage("Membro invitato con successo!"),HttpStatus.OK);
     }
 
     @DeleteMapping("/{teamId}/members/{userId}")
-    @PreAuthorize("@teamSecurity.isOwnerOrSenior(#teamId,#requesterId)")
-    public ResponseEntity<?> removeMember(@PathVariable("teamId") int teamId,
-                                          @PathVariable("userId") int userId,
-                                          @RequestParam int requesterId){
-        try{
-            User user=accountingService.getUserById(userId);
-            Team team=teamService.getTeamById(teamId);
-            teamService.removeMember(team,user);
+    @PreAuthorize("@teamSecurity.isOwner(#teamId)")
+    public ResponseEntity<ResponseMessage> removeMember(@PathVariable int teamId,
+                                          @PathVariable int userId){
+            teamService.removeMember(teamId,userId);
             return new ResponseEntity<>(new ResponseMessage("Membro rimosso"),HttpStatus.OK);
-        }catch(MemberNotFoundException e){
-            return new ResponseEntity<>(new ResponseMessage(e.getMessage()),HttpStatus.BAD_REQUEST);
-        }
     }
 
     @PostMapping("/{teamId}/repository")
-    @PreAuthorize("@Utils.getRole()==Role.OWNER")
-    public ResponseEntity<?> addRepository(@PathVariable("teamId") int teamId,
-                                           @RequestParam int requesterId,
-                                           @RequestParam int repoId){
-        try{
-            Team team=teamService.getTeamById(teamId);
-            Repo repo=repoService.getRepoById(repoId);
-            teamService.addRepository(team,repo);
-            return new ResponseEntity<>(new ResponseMessage("Repository aggiunta"),HttpStatus.OK);
-        }catch(RuntimeException e){
-            return new ResponseEntity<>(new ResponseMessage(e.getMessage()),HttpStatus.BAD_REQUEST);
-        }
+    @PreAuthorize("@teamSecurity.isOwner(#teamId)") //DA RIVEDERE -> divisione delle responsabilità non rispettata
+    public ResponseEntity<ResponseMessage> addRepository(@PathVariable int teamId,
+                                           @RequestParam String repoURL){
+            teamService.addRepository(teamId,repoURL);
+            return new ResponseEntity<>(new ResponseMessage("Repository aggiunta"),HttpStatus.CREATED);
+
     }
 
     @PostMapping("/{teamId}/members/{userId}/role")
-    @PreAuthorize("@teamSecurity.isOwner(#teamId, #requesterId)")
-    public ResponseEntity<?> changeMemberRole(
+    @PreAuthorize("@teamSecurity.isOwner(#teamId)")
+    public ResponseEntity<ResponseMessage> changeMemberRole(
             @PathVariable int teamId,
             @PathVariable int userId,
-            @RequestParam Role role,
-            @RequestParam int requesterId) {
+            @RequestParam Role role) {
 
-        try {
-            Team team = teamService.getTeamById(teamId);
-            User user = accountingService.getUserById(userId);
+            teamService.changeMemberRole(teamId, userId, role);
 
-            teamService.changeMemberRole(team, user, role);
-
-            return new ResponseEntity<>(new ResponseMessage("Ruolo aggiornato"), HttpStatus.OK);
-
-        } catch (RuntimeException e) {
-            return new ResponseEntity<>(new ResponseMessage(e.getMessage()), HttpStatus.BAD_REQUEST);
-        }
+            return new ResponseEntity<>(new ResponseMessage("Ruolo aggiornato correttamente"), HttpStatus.OK);
     }
 
 

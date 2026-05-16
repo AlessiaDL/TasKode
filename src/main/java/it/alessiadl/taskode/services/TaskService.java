@@ -13,7 +13,6 @@ import it.alessiadl.taskode.repositories.TeamMemberRepository;
 import it.alessiadl.taskode.specifications.TaskSpecifications;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import it.alessiadl.taskode.support.exceptions.CancelledTaskException;
-import it.alessiadl.taskode.support.exceptions.MemberNotFoundException;
 import it.alessiadl.taskode.support.exceptions.TaskAlreadyAssignedException;
 import it.alessiadl.taskode.support.exceptions.TaskNotInReviewException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +33,7 @@ public class TaskService {
     private TeamMemberRepository teamMemberRepository;
 
     @Transactional(readOnly = false)
-    public void addTask(Task task, int repoId){
+    public Task addTask(Task task, int repoId){
         String username= SecurityUtils.getUsername();
         Repo repository=repoRepository.findById(repoId)
                 .orElseThrow(()->new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
@@ -43,9 +42,12 @@ public class TaskService {
         task.setRepository(repository);
         task.setAssigner(assigner);
         taskRepository.save(task);
+        return task;
     }
     @Transactional(readOnly = false)
-    public void acceptTask(Task task){
+    public void acceptTask(int taskId){
+        Task task=taskRepository.findById(taskId).
+                orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
         String username=SecurityUtils.getUsername();
         Team team=task.getRepository().getTeam();
         TeamMember assignedTo = teamMemberRepository.findByUserUsernameAndTeam(username,team)
@@ -62,7 +64,9 @@ public class TaskService {
 
     }
     @Transactional(readOnly = false)
-    public void goToReview(Task task){
+    public void goToReview(int taskId){
+        Task task=taskRepository.findById(taskId).
+                orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
         Integer userId=SecurityUtils.getUserId();
         if(task.getAssignedTo()==null) throw new RuntimeException("ERROR_NOT_ASSIGNED");
         if(task.getAssignedTo().getUser().getId()!=userId) throw new RuntimeException("ERROR_NOT_AUTHORIZED");
@@ -72,14 +76,18 @@ public class TaskService {
     }
 
     @Transactional(readOnly = false)
-    public void approveReview(Task task){
+    public void approveReview(int taskId){
+        Task task=taskRepository.findById(taskId).
+                orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
         if (task.getStatus() == Status.CANCELLED) throw new CancelledTaskException("ERROR_CANCELLED_TASK");
         if (task.getStatus() != Status.REVIEW) throw new TaskNotInReviewException("ERROR_TASK_NOT_IN_REVIEW");
         task.setStatus(Status.COMPLETED);
         taskRepository.save(task);
     }
     @Transactional(readOnly = false)
-    public void rejectReview(Task task){
+    public void rejectReview(int taskId){
+        Task task=taskRepository.findById(taskId).
+                orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
         if (task.getStatus() == Status.CANCELLED) throw new CancelledTaskException("ERROR_CANCELLED_TASK");
         if (task.getStatus() != Status.REVIEW) throw new TaskNotInReviewException("ERROR_TASK_NOT_IN_REVIEW");
         task.setStatus(Status.IN_PROGRESS);
@@ -87,7 +95,9 @@ public class TaskService {
     }
 
     @Transactional(readOnly = false)
-    public void cancelTask(Task task){
+    public void cancelTask(int taskId){
+        Task task=taskRepository.findById(taskId).
+                orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
         task.setStatus(Status.CANCELLED);
         taskRepository.save(task);
     }
