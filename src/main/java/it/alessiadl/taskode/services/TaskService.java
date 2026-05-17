@@ -18,6 +18,7 @@ import it.alessiadl.taskode.support.exceptions.TaskNotInReviewException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -32,7 +33,7 @@ public class TaskService {
     @Autowired
     private TeamMemberRepository teamMemberRepository;
 
-    @Transactional(readOnly = false)
+    @Transactional
     public Task addTask(Task task, int repoId){
         String username= SecurityUtils.getUsername();
         Repo repository=repoRepository.findById(repoId)
@@ -44,7 +45,7 @@ public class TaskService {
         taskRepository.save(task);
         return task;
     }
-    @Transactional(readOnly = false)
+    @Transactional //READ_COMMITTED
     public void acceptTask(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
@@ -63,7 +64,7 @@ public class TaskService {
         taskRepository.save(task);
 
     }
-    @Transactional(readOnly = false)
+    @Transactional //READ_COMMITTED
     public void goToReview(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
@@ -75,7 +76,7 @@ public class TaskService {
         taskRepository.save(task);
     }
 
-    @Transactional(readOnly = false)
+    @Transactional //READ_COMMITTED
     public void approveReview(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
@@ -84,7 +85,7 @@ public class TaskService {
         task.setStatus(Status.COMPLETED);
         taskRepository.save(task);
     }
-    @Transactional(readOnly = false)
+    @Transactional //READ_COMMITTED
     public void rejectReview(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
@@ -94,7 +95,7 @@ public class TaskService {
         taskRepository.save(task);
     }
 
-    @Transactional(readOnly = false)
+    @Transactional //READ_COMMITTED
     public void cancelTask(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
@@ -103,6 +104,7 @@ public class TaskService {
     }
 
     //filtri personalizzati. Usa specifications
+    @Transactional(readOnly = true)
     public List<Task> filterTasks(Status status, Priority priority, Difficulty difficulty, LocalDateTime from, LocalDateTime to) {
         Specification<Task> spec = Specification
                 .where(TaskSpecifications.hasStatus(status))

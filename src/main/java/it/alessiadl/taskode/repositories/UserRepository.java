@@ -9,11 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User,Integer> {
-    List<User> findByUsername(String username);
     List<User> findByUsernameContaining(String username);
-    Optional<User> findById(int id);
-
-    Optional<User> finByEmail(String email);
     boolean existsByEmail(String email);
 
 }

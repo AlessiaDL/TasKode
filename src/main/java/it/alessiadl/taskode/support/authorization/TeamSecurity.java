@@ -37,7 +37,7 @@ public class TeamSecurity {
 
     public boolean canAcceptTask(int taskId) {
         String username = SecurityUtils.getUsername();
-        Optional<Task> taskOp = taskRepository.findByNum(taskId);
+        Optional<Task> taskOp = taskRepository.findById(taskId);
         if(!taskOp.isPresent()) return false;
         Task task=taskOp.get();
         Optional<TeamMember> memberOp= teamMemberRepository.findByUserUsernameAndTeam(username, task.getRepository().getTeam());

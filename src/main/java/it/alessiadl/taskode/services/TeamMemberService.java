@@ -7,6 +7,7 @@ import it.alessiadl.taskode.entities.enumerations.Role;
 import it.alessiadl.taskode.repositories.TeamMemberRepository;
 import it.alessiadl.taskode.repositories.TeamRepository;
 import it.alessiadl.taskode.repositories.UserRepository;
+import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.Repository;
 import org.springframework.stereotype.Service;
@@ -23,31 +24,30 @@ public class TeamMemberService {
     @Autowired
     private TeamRepository teamRepository;
 
-    @Transactional(readOnly=false)
-    public void rejectPendingInvitation(int userId,int teamId){
-        User user=userRepository.getReferenceById(userId);
+    @Transactional
+    public void rejectPendingInvitation(int teamId){
+        String username= SecurityUtils.getUsername();
         Team team=teamRepository.getReferenceById(teamId);
-        TeamMember invitations=teamMemberRepository.findByTeamAndUser(team,user)
+        TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeam(username,team)
                 .orElseThrow(()->new RuntimeException("ERROR_INVITATION_NOT_FOUND"));
         teamMemberRepository.delete(invitations);
     }
 
-    @Transactional(readOnly=false)
-    public void AcceptPendingInvitation(int userId,int teamId){
-        User user=userRepository.getReferenceById(userId);
+    @Transactional
+    public void acceptPendingInvitation(int teamId){
+        String username= SecurityUtils.getUsername();
         Team team=teamRepository.getReferenceById(teamId);
-        TeamMember invitations=teamMemberRepository.findByTeamAndUser(team,user)
+        TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeam(username,team)
                 .orElseThrow(()->new RuntimeException("ERROR_INVITATION_NOT_FOUND"));
-        TeamMember member=invitations;
-        member.setRole(Role.DEV_JUNIOR);
-        teamMemberRepository.save(member);
+        invitations.setRole(Role.DEV_JUNIOR);
+        teamMemberRepository.save(invitations);
 
     }
 
     @Transactional(readOnly=true)
-    public List<TeamMember> getPendingInvitations(int userId){
-        User user=userRepository.getReferenceById(userId);
-        return teamMemberRepository.findByUserAndRole(user, Role.PENDING);
+    public List<TeamMember> getPendingInvitations(){
+        String username= SecurityUtils.getUsername();
+        return teamMemberRepository.findByUserUsernameAndRole(username, Role.PENDING);
     }
 
 

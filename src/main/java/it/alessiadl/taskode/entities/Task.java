@@ -22,7 +22,7 @@ public class Task {
     @Id
     @Column(name="num",nullable=false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int num;
+    private int id;
 
     @ManyToOne
     @JoinColumn(name="repoID",nullable=false)

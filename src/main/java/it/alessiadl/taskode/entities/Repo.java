@@ -31,6 +31,6 @@ public class Repo {
     @JoinColumn(name="teamID",nullable=false)
     private Team team;
 
-    @OneToMany(mappedBy = "repository")
+    @OneToMany(mappedBy = "repository",cascade=CascadeType.ALL,orphanRemoval = true)
     private List<Task> tasks;
 }

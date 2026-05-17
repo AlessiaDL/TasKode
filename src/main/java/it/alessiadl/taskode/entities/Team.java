@@ -23,9 +23,9 @@ public class Team {
     @Column(name="name",nullable=false,length=50)
     private String name;
 
-    @OneToMany(mappedBy = "team")
+    @OneToMany(mappedBy = "team",cascade=CascadeType.ALL,orphanRemoval=true)
     private List<TeamMember> members;
 
-    @OneToMany(mappedBy="team")
+    @OneToMany(mappedBy="team",cascade=CascadeType.ALL,orphanRemoval=true)
     private List<Repo> repositories;
 }

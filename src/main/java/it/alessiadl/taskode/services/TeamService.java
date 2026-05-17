@@ -28,7 +28,7 @@ public class TeamService {
     @Autowired
     private RepoRepository repoRepository;
 
-    @Transactional(readOnly = false)
+    @Transactional
     public Team createTeam(String name){
         Team team=new Team();
         team.setName(name);
@@ -43,7 +43,7 @@ public class TeamService {
 
         return savedTeam;
     }
-    @Transactional(readOnly = false)
+    @Transactional
     public void addMember(int teamId,int userId) throws MemberAlreadyExistsException {
         User user=userRepository.getReferenceById(userId);
         Team team=teamRepository.getReferenceById(teamId);
@@ -56,7 +56,7 @@ public class TeamService {
 
         teamMemberRepository.save(member);
     }
-    @Transactional(readOnly = false)
+    @Transactional
     public void removeMember(int teamId,int userId) throws MemberNotFoundException {
         User user=userRepository.getReferenceById(userId);
         Team team=teamRepository.getReferenceById(teamId);
@@ -65,21 +65,9 @@ public class TeamService {
         teamMemberRepository.delete(member);
     }
 
-    @Transactional(readOnly=false)
-    public void addRepository(int teamId, String repoURL){
-        if (repoRepository.existsByUrl(repoURL)) {
-            throw new RuntimeException("ERROR_REPO_URL_ALREADY_EXISTS");
-        }
-        Repo repository=new Repo();
 
-        repository.setUrl(repoURL);
-        Team team=teamRepository.getReferenceById(teamId);
-        repository.setTeam(team);
 
-        repoRepository.save(repository);
-    }
-
-    @Transactional(readOnly = false)
+    @Transactional
     public void changeMemberRole(int teamId,int userId,Role role){
         User user=userRepository.getReferenceById(userId);
         Team team=teamRepository.getReferenceById(teamId);
@@ -95,6 +83,36 @@ public class TeamService {
                 .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
 
         return team;
+    }
+
+    @Transactional
+    public void addRepository(int teamId, String repoURL){
+        if (repoRepository.existsByUrl(repoURL)) {
+            throw new RuntimeException("ERROR_REPO_URL_ALREADY_EXISTS");
+        }
+        Repo repository=new Repo();
+
+        repository.setUrl(repoURL);
+        Team team=teamRepository.getReferenceById(teamId);
+        repository.setTeam(team);
+
+        repoRepository.save(repository);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Repo> getRepositoryByTeamId(int teamId) {
+        Team team=teamRepository.findById(teamId)
+                .orElseThrow(()->new RuntimeException("ERROR_TEAM_NOT_FOUND"));
+        List<Repo> repo=repoRepository.findByTeam(team);
+        return repo;
+    }
+
+    @Transactional
+    public void deleteRepository(int repoId, int teamId) {
+        Repo repo = repoRepository.findById(repoId)
+                .orElseThrow(() -> new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
+        if(repo.getTeam().getId()!=teamId) throw new RuntimeException("ERROR_REPOSITORY_NOT_IN_TEAM");
+        repoRepository.delete(repo);
     }
 
 

@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/teams")
 public class TeamController {
@@ -38,12 +40,29 @@ public class TeamController {
             return new ResponseEntity<>(new ResponseMessage("Membro rimosso"),HttpStatus.OK);
     }
 
-    @PostMapping("/{teamId}/repository")
+    @PostMapping("/{teamId}/repositories")
     @PreAuthorize("@teamSecurity.isOwner(#teamId)") //DA RIVEDERE -> divisione delle responsabilità non rispettata
     public ResponseEntity<ResponseMessage> addRepository(@PathVariable int teamId,
                                            @RequestParam String repoURL){
             teamService.addRepository(teamId,repoURL);
             return new ResponseEntity<>(new ResponseMessage("Repository aggiunta"),HttpStatus.CREATED);
+
+    }
+
+    @DeleteMapping("/{teamId}/repositories")
+    @PreAuthorize("@teamSecurity.isOwner(#teamId)")
+    public ResponseEntity<ResponseMessage> deleteRepository(@PathVariable int teamId,
+                                                         @RequestParam int repoId){
+        teamService.deleteRepository(repoId,teamId);
+        return new ResponseEntity<>(new ResponseMessage("Repository eliminata dal team"),HttpStatus.OK);
+
+    }
+
+    @GetMapping("/{teamId}/repositories")
+    @PreAuthorize("@teamSecurity.isMember(#teamId)")
+    public ResponseEntity<List<Repo>> getRepositoryByTeamId(@PathVariable int teamId){
+        List<Repo> repositories=teamService.getRepositoryByTeamId(teamId);
+        return new ResponseEntity<>(repositories,HttpStatus.OK);
 
     }
 
@@ -57,6 +76,13 @@ public class TeamController {
             teamService.changeMemberRole(teamId, userId, role);
 
             return new ResponseEntity<>(new ResponseMessage("Ruolo aggiornato correttamente"), HttpStatus.OK);
+    }
+
+    @GetMapping("/{teamId}")
+    public ResponseEntity<Void> getTeamById(@PathVariable int teamId){
+        teamService.getTeamById(teamId);
+        return new ResponseEntity<>(HttpStatus.OK);
+
     }
 
 
