@@ -16,7 +16,7 @@ public class AccountingService {
     private UserRepository userRepository;
 
     //DA RIVEDERE
-    @Transactional(readOnly = false, propagation = Propagation.REQUIRED)
+    @Transactional(propagation = Propagation.REQUIRED)
     public User registerUser(User user) throws MailUserAlreadyExistsException {
         if ( userRepository.existsByEmail(user.getEmail()) ) {
             throw new MailUserAlreadyExistsException("Email già registrata");

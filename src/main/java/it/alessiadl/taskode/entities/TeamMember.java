@@ -7,7 +7,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
-@Table(name="TeamMember",schema="devtaskmanager")
+@Table(name="TeamMember",schema="devtaskmanager",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"teamID", "userID"}))
 @Getter
 @Setter
 @ToString
@@ -29,7 +30,7 @@ public class TeamMember {
     private Team team;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="teamRole",nullable=false,length=50)
+    @Column(name="role",nullable=false,length=50)
     private Role role;
 
 }

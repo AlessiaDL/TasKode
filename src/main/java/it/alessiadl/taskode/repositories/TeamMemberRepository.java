@@ -15,10 +15,12 @@ import java.util.Optional;
 @Repository
 public interface TeamMemberRepository extends JpaRepository<TeamMember,Integer> {
 
-    Optional<TeamMember> findByTeamAndUser(Team team,User user);
+    Optional<TeamMember> findByUserAndTeam(User user,Team team);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<TeamMember> findByUserUsernameAndTeam(String username,Team team);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<TeamMember> findByUserIdAndTeamId(int userId,int teamId);
 
     List<TeamMember> findByUserUsernameAndRole(String username, Role role);
 

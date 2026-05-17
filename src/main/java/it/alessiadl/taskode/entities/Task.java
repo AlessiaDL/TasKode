@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 public class Task {
 
     @Id
-    @Column(name="num",nullable=false)
+    @Column(name= "id",nullable=false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 

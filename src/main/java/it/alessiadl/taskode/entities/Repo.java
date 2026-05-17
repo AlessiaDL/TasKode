@@ -1,6 +1,7 @@
 package it.alessiadl.taskode.entities;
 
 
+import it.alessiadl.taskode.entities.enumerations.RepoStatus;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -24,13 +25,16 @@ public class Repo {
     private int id;
 
     @URL
-    @Column(name="url",nullable=false,length=255)
+    @Column(name="url",nullable=false,length=255,unique = true)
     private String url;
 
     @ManyToOne
     @JoinColumn(name="teamID",nullable=false)
     private Team team;
 
-    @OneToMany(mappedBy = "repository",cascade=CascadeType.ALL,orphanRemoval = true)
+    @OneToMany(mappedBy = "repository",cascade=CascadeType.PERSIST,orphanRemoval = false)
     private List<Task> tasks;
+
+    @Column(name="status",nullable=false,length=50)
+    private RepoStatus status;
 }

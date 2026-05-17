@@ -1,26 +1,27 @@
 package it.alessiadl.taskode.services;
 
-import it.alessiadl.taskode.entities.Repo;
-import it.alessiadl.taskode.entities.Team;
-import it.alessiadl.taskode.entities.TeamMember;
-import it.alessiadl.taskode.entities.User;
+import it.alessiadl.taskode.entities.*;
+import it.alessiadl.taskode.entities.enumerations.RepoStatus;
 import it.alessiadl.taskode.entities.enumerations.Role;
-import it.alessiadl.taskode.repositories.RepoRepository;
-import it.alessiadl.taskode.repositories.TeamMemberRepository;
-import it.alessiadl.taskode.repositories.TeamRepository;
-import it.alessiadl.taskode.repositories.UserRepository;
+import it.alessiadl.taskode.entities.enumerations.Status;
+import it.alessiadl.taskode.repositories.*;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import it.alessiadl.taskode.support.exceptions.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
+import static it.alessiadl.taskode.entities.enumerations.Status.CANCELLED;
 
 @Service
 public class TeamService {
     @Autowired
     private TeamRepository teamRepository;
+    @Autowired
+    private TaskRepository taskRepository;
     @Autowired
     private TeamMemberRepository teamMemberRepository;
     @Autowired
@@ -58,10 +59,7 @@ public class TeamService {
     }
     @Transactional
     public void removeMember(int teamId,int userId) throws MemberNotFoundException {
-        User user=userRepository.getReferenceById(userId);
-        Team team=teamRepository.getReferenceById(teamId);
-        TeamMember member=teamMemberRepository.findByTeamAndUser(team,user)
-                .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
+        TeamMember member=validateMember(teamId,userId);
         teamMemberRepository.delete(member);
     }
 
@@ -69,10 +67,7 @@ public class TeamService {
 
     @Transactional
     public void changeMemberRole(int teamId,int userId,Role role){
-        User user=userRepository.getReferenceById(userId);
-        Team team=teamRepository.getReferenceById(teamId);
-        TeamMember member=teamMemberRepository.findByTeamAndUser(team,user)
-                .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
+        TeamMember member=validateMember(teamId,userId);
         member.setRole(role);
         teamMemberRepository.save(member);
     }
@@ -80,7 +75,7 @@ public class TeamService {
     @Transactional(readOnly = true)
     public Team getTeamById(int teamId){
         Team team=teamRepository.findById(teamId)
-                .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
+                .orElseThrow(()->new RuntimeException("ERROR_TEAM_NOT_FOUND"));
 
         return team;
     }
@@ -95,6 +90,7 @@ public class TeamService {
         repository.setUrl(repoURL);
         Team team=teamRepository.getReferenceById(teamId);
         repository.setTeam(team);
+        repository.setStatus(RepoStatus.ACTIVE);
 
         repoRepository.save(repository);
     }
@@ -107,13 +103,33 @@ public class TeamService {
         return repo;
     }
 
-    @Transactional
-    public void deleteRepository(int repoId, int teamId) {
-        Repo repo = repoRepository.findById(repoId)
-                .orElseThrow(() -> new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
-        if(repo.getTeam().getId()!=teamId) throw new RuntimeException("ERROR_REPOSITORY_NOT_IN_TEAM");
-        repoRepository.delete(repo);
+    @Transactional(propagation = Propagation.MANDATORY)
+    public TeamMember validateMember(int teamId,int userId){
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("ERROR_USER_NOT_FOUND"));
+        Team team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new RuntimeException("ERROR_TEAM_NOT_FOUND"));
+        return teamMemberRepository.findByUserAndTeam(user,team)
+                .orElseThrow(() -> new RuntimeException("ERROR_NOT_MEMBER"));
     }
+
+    @Transactional
+    public void cancelRepository(int repoId, int teamId) {
+        Repo repository = repoRepository.findById(repoId)
+                .orElseThrow(() -> new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
+        if(repository.getTeam().getId()!=teamId) throw new RuntimeException("ERROR_REPOSITORY_NOT_IN_TEAM");
+        repository.setStatus(RepoStatus.CANCELLED);
+        repoRepository.save(repository);
+
+        for(Task task : repository.getTasks()){
+            if(task.getStatus()!= CANCELLED && task.getStatus()!= Status.COMPLETED){
+                task.setStatus(CANCELLED);
+                taskRepository.save(task);
+            }
+        }
+    }
+
+
 
 
 }

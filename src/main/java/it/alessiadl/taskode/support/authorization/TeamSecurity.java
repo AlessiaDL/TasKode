@@ -8,6 +8,7 @@ import it.alessiadl.taskode.repositories.TaskRepository;
 import it.alessiadl.taskode.repositories.TeamMemberRepository;
 import it.alessiadl.taskode.repositories.TeamRepository;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
+import it.alessiadl.taskode.support.exceptions.MemberNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import java.util.Optional;
@@ -17,23 +18,9 @@ public class TeamSecurity {
     @Autowired
     private TeamMemberRepository teamMemberRepository;
     @Autowired
-    private RepoRepository repoRepository;
-    @Autowired
     private TaskRepository taskRepository;
     @Autowired
     private TeamRepository teamRepository;
-
-    public boolean canCreateTask(int repoId) {
-        String username = SecurityUtils.getUsername();
-        Optional<Repo> repoOp = repoRepository.findById(repoId);
-        if(!repoOp.isPresent()) return false;
-        Repo repo=repoOp.get();
-        Optional<TeamMember> memberOp = teamMemberRepository.findByUserUsernameAndTeam(username,repo.getTeam());
-        if(!memberOp.isPresent()) return false;
-        TeamMember member=memberOp.get();
-        Role role = member.getRole();
-        return !(role == Role.DEV_JUNIOR);
-    }
 
     public boolean canAcceptTask(int taskId) {
         String username = SecurityUtils.getUsername();
@@ -44,22 +31,39 @@ public class TeamSecurity {
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         if (task.getDifficulty() == Difficulty.MEDIUM || task.getDifficulty() == Difficulty.HARD)
-            return !(member.getRole() == Role.DEV_JUNIOR);
+            return member.getRole() != Role.DEV_JUNIOR;
         return true;
     }
 
-    public boolean isOwnerOrSenior(int teamId) {
+    public boolean isOwnerOrPM(int teamId) {
         String username = SecurityUtils.getUsername();
-        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamRepository.findById(teamId).get());
+        Optional<Team> teamOp = teamRepository.findById(teamId);
+        if (teamOp.isEmpty()) return false;
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
-        return !(role == Role.DEV_JUNIOR);
+        return role != Role.DEV_JUNIOR && role!=Role.DEV_SENIOR;
     }
+
+    public boolean isOwnerSeniorPM(int teamId) {
+        String username = SecurityUtils.getUsername();
+        Optional<Team> teamOp = teamRepository.findById(teamId);
+        if (teamOp.isEmpty()) return false;
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
+        if (!memberOp.isPresent()) return false;
+        TeamMember member=memberOp.get();
+        Role role = member.getRole();
+        return role != Role.DEV_JUNIOR;
+    }
+
+
 
     public boolean isOwner(int teamId) {
         String username = SecurityUtils.getUsername();
-        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamRepository.findById(teamId).get());
+        Optional<Team> teamOp = teamRepository.findById(teamId);
+        if (teamOp.isEmpty()) return false;
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
@@ -68,7 +72,9 @@ public class TeamSecurity {
 
     public boolean isMember(int teamId) {
         String username = SecurityUtils.getUsername();
-        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamRepository.findById(teamId).get());
+        Optional<Team> teamOp = teamRepository.findById(teamId);
+        if (teamOp.isEmpty()) return false;
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
         return memberOp.isPresent();
     }
 }

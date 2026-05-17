@@ -1,5 +1,6 @@
 package it.alessiadl.taskode.specifications;
 
+import it.alessiadl.taskode.entities.Repo;
 import it.alessiadl.taskode.entities.Task;
 import it.alessiadl.taskode.entities.enumerations.Difficulty;
 import it.alessiadl.taskode.entities.enumerations.Priority;
@@ -30,6 +31,14 @@ public class TaskSpecifications {
         return (root, query, criteriabuilder) -> {
             if (difficulty!= null)
                 return criteriabuilder.equal(root.get("difficulty"), difficulty);
+            return null;
+        };
+    }
+
+    public static Specification<Task> hasRepo(Repo repo){
+        return (root, query, criteriabuilder) -> {
+            if (repo!= null)
+                return criteriabuilder.equal(root.get("repo"), repo);
             return null;
         };
     }

@@ -41,7 +41,7 @@ public class TeamController {
     }
 
     @PostMapping("/{teamId}/repositories")
-    @PreAuthorize("@teamSecurity.isOwner(#teamId)") //DA RIVEDERE -> divisione delle responsabilità non rispettata
+    @PreAuthorize("@teamSecurity.isOwnerOrPM(#teamId)") //DA RIVEDERE -> divisione delle responsabilità non rispettata
     public ResponseEntity<ResponseMessage> addRepository(@PathVariable int teamId,
                                            @RequestParam String repoURL){
             teamService.addRepository(teamId,repoURL);
@@ -50,10 +50,10 @@ public class TeamController {
     }
 
     @DeleteMapping("/{teamId}/repositories")
-    @PreAuthorize("@teamSecurity.isOwner(#teamId)")
+    @PreAuthorize("@teamSecurity.isOwnerOrPM(#teamId)")
     public ResponseEntity<ResponseMessage> deleteRepository(@PathVariable int teamId,
                                                          @RequestParam int repoId){
-        teamService.deleteRepository(repoId,teamId);
+        teamService.cancelRepository(repoId,teamId);
         return new ResponseEntity<>(new ResponseMessage("Repository eliminata dal team"),HttpStatus.OK);
 
     }
@@ -79,9 +79,9 @@ public class TeamController {
     }
 
     @GetMapping("/{teamId}")
-    public ResponseEntity<Void> getTeamById(@PathVariable int teamId){
-        teamService.getTeamById(teamId);
-        return new ResponseEntity<>(HttpStatus.OK);
+    public ResponseEntity<Team> getTeamById(@PathVariable int teamId){
+        Team team=teamService.getTeamById(teamId);
+        return new ResponseEntity<>(team,HttpStatus.OK);
 
     }
 
