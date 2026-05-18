@@ -28,7 +28,7 @@ public class TeamMemberService {
     public void rejectPendingInvitation(int teamId){
         String username= SecurityUtils.getUsername();
         Team team=teamRepository.getReferenceById(teamId);
-        TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeam(username,team)
+        TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
                 .orElseThrow(()->new RuntimeException("ERROR_INVITATION_NOT_FOUND"));
         teamMemberRepository.delete(invitations);
     }
@@ -37,7 +37,7 @@ public class TeamMemberService {
     public void acceptPendingInvitation(int teamId){
         String username= SecurityUtils.getUsername();
         Team team=teamRepository.getReferenceById(teamId);
-        TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeam(username,team)
+        TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
                 .orElseThrow(()->new RuntimeException("ERROR_INVITATION_NOT_FOUND"));
         invitations.setRole(Role.DEV_JUNIOR);
         teamMemberRepository.save(invitations);

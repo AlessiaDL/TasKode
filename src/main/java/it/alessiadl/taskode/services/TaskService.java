@@ -20,6 +20,7 @@ import it.alessiadl.taskode.support.exceptions.TaskNotInReviewException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -36,13 +37,16 @@ public class TaskService {
 
     @Transactional
     public Task addTask(Task task, int repoId){
-        String username= SecurityUtils.getUsername();
+
         Repo repository=repoRepository.findById(repoId)
                 .orElseThrow(()->new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
-        TeamMember assigner=teamMemberRepository.findByUserUsernameAndTeam(username,repository.getTeam())
-                .orElseThrow(()->new RuntimeException("ERROR_NOT_MEMBER"));
+
         task.setRepository(repository);
         isRepoActive(task);
+
+        String username= SecurityUtils.getUsername();
+        TeamMember assigner=teamMemberRepository.findByUserUsernameAndTeam(username,repository.getTeam())
+                .orElseThrow(()->new RuntimeException("ERROR_NOT_MEMBER"));
         task.setAssigner(assigner);
         taskRepository.save(task);
         return task;
@@ -54,7 +58,7 @@ public class TaskService {
         isRepoActive(task);
         String username=SecurityUtils.getUsername();
         Team team=task.getRepository().getTeam();
-        TeamMember assignedTo = teamMemberRepository.findByUserUsernameAndTeam(username,team)
+        TeamMember assignedTo = teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
                 .orElseThrow(()->new RuntimeException("ERROR_NOT_ASSIGNED"));
 
         if(task.getStatus()==Status.CANCELLED) throw new CancelledTaskException("ERROR_CANCELLED_TASK");
@@ -110,8 +114,8 @@ public class TaskService {
         taskRepository.save(task);
     }
 
-
-    private static void isRepoActive(Task task){
+    @Transactional(propagation= Propagation.MANDATORY)
+    public void isRepoActive(Task task){
         Repo repo=task.getRepository();
         if(repo.getStatus()== RepoStatus.CANCELLED)
             throw new RepositoryCancelledException("ERROR_REPOSITORY_CANCELLED");

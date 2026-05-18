@@ -17,13 +17,13 @@ public class AccountingController {
     private AccountingService accountingService;
 
 
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<User> create(@RequestBody @Valid User user) {
             User added = accountingService.registerUser(user);
             return new ResponseEntity<>(added, HttpStatus.CREATED);
     }
 
-    @GetMapping("/users")
+    @GetMapping
     public ResponseEntity<List<User>> getAll() {
         List<User> users= accountingService.getAllUsers();
         return new ResponseEntity<>(users,HttpStatus.OK);

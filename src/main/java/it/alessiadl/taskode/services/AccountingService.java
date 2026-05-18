@@ -16,7 +16,7 @@ public class AccountingService {
     private UserRepository userRepository;
 
     //DA RIVEDERE
-    @Transactional(propagation = Propagation.REQUIRED)
+    @Transactional
     public User registerUser(User user) throws MailUserAlreadyExistsException {
         if ( userRepository.existsByEmail(user.getEmail()) ) {
             throw new MailUserAlreadyExistsException("Email già registrata");
@@ -33,7 +33,9 @@ public class AccountingService {
     public List<User> searchByUsername(String username){ return userRepository.findByUsernameContaining(username);}
 
     @Transactional(readOnly = true)
-    public User getUserById(int id){ return userRepository.getReferenceById(id);}
+    public User getUserById(int id){
+        return userRepository.findById(id)
+            .orElseThrow(()->new RuntimeException(("ERROR_USER_NOT_FOUND")));}
 
 
 

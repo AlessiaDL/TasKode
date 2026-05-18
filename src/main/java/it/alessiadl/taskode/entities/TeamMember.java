@@ -22,11 +22,11 @@ public class TeamMember {
     private int id;
 
     @ManyToOne
-    @JoinColumn(name="userID")
+    @JoinColumn(name="userID",nullable=false)
     private User user;
 
     @ManyToOne
-    @JoinColumn(name="teamID")
+    @JoinColumn(name="teamID",nullable=false)
     private Team team;
 
     @Enumerated(EnumType.STRING)
