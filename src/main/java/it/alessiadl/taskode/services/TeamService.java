@@ -87,7 +87,7 @@ public class TeamService {
     @Transactional(readOnly = true)
     public Team getTeamById(int teamId){
         Team team=teamRepository.findById(teamId)
-                .orElseThrow(()->new RuntimeException("ERROR_TEAM_NOT_FOUND"));
+                .orElseThrow(()->new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
 
         return team;
     }
@@ -96,7 +96,7 @@ public class TeamService {
     public void addRepository(int teamId, String repoURL){
         publishTeamEvent(HistoryAction.REPO_ADDED, teamId, repoURL);
         if (repoRepository.existsByUrl(repoURL)) {
-            throw new RuntimeException("ERROR_REPO_URL_ALREADY_EXISTS");
+            throw new RepoUrlAlreadyExistsException("ERROR_REPO_URL_ALREADY_EXISTS");
         }
         Repo repository=new Repo();
 
@@ -111,7 +111,7 @@ public class TeamService {
     @Transactional(readOnly = true)
     public List<Repo> getRepositoryByTeamId(int teamId) {
         Team team=teamRepository.findById(teamId)
-                .orElseThrow(()->new RuntimeException("ERROR_TEAM_NOT_FOUND"));
+                .orElseThrow(()->new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
         List<Repo> repo=repoRepository.findByTeam(team);
         return repo;
     }
@@ -119,19 +119,19 @@ public class TeamService {
     @Transactional(propagation = Propagation.MANDATORY)
     public TeamMember validateMember(int teamId,int userId){
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("ERROR_USER_NOT_FOUND"));
+                .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
         Team team = teamRepository.findById(teamId)
-                .orElseThrow(() -> new RuntimeException("ERROR_TEAM_NOT_FOUND"));
+                .orElseThrow(() -> new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
         return teamMemberRepository.findByUserAndTeam(user,team)
-                .orElseThrow(() -> new RuntimeException("ERROR_NOT_MEMBER"));
+                .orElseThrow(() -> new MemberNotFoundException("ERROR_NOT_MEMBER"));
     }
 
     @Transactional
     public void cancelRepository(int repoId, int teamId) {
         publishTeamEvent(HistoryAction.REPO_CANCELLED, teamId, "repoId=" + repoId);
         Repo repository = repoRepository.findById(repoId)
-                .orElseThrow(() -> new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
-        if(repository.getTeam().getId()!=teamId) throw new RuntimeException("ERROR_REPOSITORY_NOT_IN_TEAM");
+                .orElseThrow(() -> new RepoNotFoundException("ERROR_REPOSITORY_NOT_FOUND"));
+        if(repository.getTeam().getId()!=teamId) throw new RepoNotInTeamException("ERROR_REPOSITORY_NOT_IN_TEAM");
         repository.setStatus(RepoStatus.CANCELLED);
         repoRepository.save(repository);
 

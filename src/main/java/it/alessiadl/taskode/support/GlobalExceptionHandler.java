@@ -1,0 +1,63 @@
+package it.alessiadl.taskode.support;
+
+import it.alessiadl.taskode.support.exceptions.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    //400 BAD REQUEST
+    @ExceptionHandler({InvalidDateRangeException.class,
+                        RepoNotInTeamException.class,
+                        TaskNotInReviewException.class,
+                TaskNotAssignedException.class})
+    public ResponseEntity<ResponseMessage> handleBadRequest(RuntimeException e){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ResponseMessage(e.getMessage()));
+    }
+
+    //403 FORBIDDEN
+    @ExceptionHandler({UnauthorizedTaskAccessException.class})
+    public ResponseEntity<ResponseMessage> handleForbidden(RuntimeException e){
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(new ResponseMessage(e.getMessage()));
+    }
+
+    //404 NOT FOUND
+    @ExceptionHandler({UserNotFoundException.class,
+                        TeamNotFoundException.class,
+                        TaskNotFoundException.class,
+                        RepoNotFoundException.class,
+                        MemberNotFoundException.class})
+    public ResponseEntity<ResponseMessage> handleNotFound(RuntimeException e) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(new ResponseMessage(e.getMessage()));
+    }
+
+    //409 CONFLICT
+    @ExceptionHandler({MailUserAlreadyExistsException.class,
+            MemberAlreadyExistsException.class,
+            RepoCancelledException.class,
+            RepoUrlAlreadyExistsException.class,
+            TaskAlreadyAssignedException.class,
+            TaskCancelledException.class})
+    public ResponseEntity<ResponseMessage> handleConflict(RuntimeException e) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new ResponseMessage(e.getMessage()));
+    }
+
+    //500 HANDLER GENERICO
+    @ExceptionHandler
+    public ResponseEntity<ResponseMessage> handleInternalServerError(RuntimeException e){
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ResponseMessage(e.getMessage()));
+    }
+}

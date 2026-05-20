@@ -3,6 +3,7 @@ package it.alessiadl.taskode.services;
 import it.alessiadl.taskode.entities.User;
 import it.alessiadl.taskode.repositories.UserRepository;
 import it.alessiadl.taskode.support.exceptions.MailUserAlreadyExistsException;
+import it.alessiadl.taskode.support.exceptions.UserNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,7 +36,7 @@ public class AccountingService {
     @Transactional(readOnly = true)
     public User getUserById(int id){
         return userRepository.findById(id)
-            .orElseThrow(()->new RuntimeException(("ERROR_USER_NOT_FOUND")));}
+            .orElseThrow(()->new UserNotFoundException(("ERROR_USER_NOT_FOUND")));}
 
 
 

@@ -8,6 +8,7 @@ import it.alessiadl.taskode.repositories.TeamMemberRepository;
 import it.alessiadl.taskode.repositories.TeamRepository;
 import it.alessiadl.taskode.support.HistoryEvent;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
+import it.alessiadl.taskode.support.exceptions.InvitationNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,7 @@ public class TeamMemberService {
         String username= SecurityUtils.getUsername();
         Team team=teamRepository.getReferenceById(teamId);
         TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
-                .orElseThrow(()->new RuntimeException("ERROR_INVITATION_NOT_FOUND"));
+                .orElseThrow(()->new InvitationNotFoundException("ERROR_INVITATION_NOT_FOUND"));
         teamMemberRepository.delete(invitations);
     }
 
@@ -40,7 +41,7 @@ public class TeamMemberService {
         String username= SecurityUtils.getUsername();
         Team team=teamRepository.getReferenceById(teamId);
         TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
-                .orElseThrow(()->new RuntimeException("ERROR_INVITATION_NOT_FOUND"));
+                .orElseThrow(()->new InvitationNotFoundException("ERROR_INVITATION_NOT_FOUND"));
         invitations.setRole(Role.DEV_JUNIOR);
         teamMemberRepository.save(invitations);
 
