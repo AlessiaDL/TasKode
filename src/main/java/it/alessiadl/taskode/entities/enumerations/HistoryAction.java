@@ -1,0 +1,23 @@
+package it.alessiadl.taskode.entities.enumerations;
+
+public enum HistoryAction {
+
+    TEAM_CREATED,
+
+    MEMBER_ADDED,
+    MEMBER_REMOVED,
+    MEMBER_ROLE_CHANGED,
+
+    INVITATION_ACCEPTED,
+    INVITATION_REJECTED,
+
+    REPO_ADDED,
+    REPO_CANCELLED,
+
+    TASK_ADDED,
+    TASK_ACCEPTED,
+    TASK_REVIEW_SENT,
+    TASK_REVIEW_REJECTED,
+    TASK_REVIEW_APPROVED,
+    TASK_CANCELLED
+}

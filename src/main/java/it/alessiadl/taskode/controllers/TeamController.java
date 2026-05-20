@@ -1,15 +1,18 @@
 package it.alessiadl.taskode.controllers;
 
 import it.alessiadl.taskode.entities.*;
+import it.alessiadl.taskode.entities.enumerations.HistoryAction;
 import it.alessiadl.taskode.entities.enumerations.Role;
 import it.alessiadl.taskode.services.*;
 import it.alessiadl.taskode.support.ResponseMessage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -17,6 +20,8 @@ import java.util.List;
 public class TeamController {
     @Autowired
     private TeamService teamService;
+    @Autowired
+    private HistoryService historyService;
 
     @PostMapping
     public ResponseEntity<Team> createTeam(@RequestParam String name){
@@ -83,6 +88,35 @@ public class TeamController {
         Team team=teamService.getTeamById(teamId);
         return new ResponseEntity<>(team,HttpStatus.OK);
 
+    }
+
+    @GetMapping("/{teamId}/repos/{repoId}/history")
+    @PreAuthorize("@teamSecurity.isMember(#teamId)")
+    public ResponseEntity<List<History>> getRepoHistory(
+            @PathVariable int teamId,
+            @PathVariable int repoId,
+            @RequestParam(required = false) HistoryAction action,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) Boolean success,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+
+        List<History> history = historyService.filterHistory("Task", repoId, action, username, success, from, to);
+        return new ResponseEntity<>(history, HttpStatus.OK);
+    }
+
+    @GetMapping("/{teamId}/history")
+    @PreAuthorize("@teamSecurity.isMember(#teamId)")
+    public ResponseEntity<List<History>> getTeamHistory(
+            @PathVariable int teamId,
+            @RequestParam(required = false) HistoryAction action,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) Boolean success,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+
+        List<History> history = historyService.filterHistory("Team", teamId, action, username, success, from, to);
+        return new ResponseEntity<>(history, HttpStatus.OK);
     }
 
 

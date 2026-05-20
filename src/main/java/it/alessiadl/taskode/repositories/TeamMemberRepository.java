@@ -5,7 +5,7 @@ import it.alessiadl.taskode.entities.TeamMember;
 import it.alessiadl.taskode.entities.User;
 import it.alessiadl.taskode.entities.enumerations.Role;
 import jakarta.persistence.LockModeType;
-import org.springframework.data.jdbc.repository.query.Query;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.repository.query.Param;

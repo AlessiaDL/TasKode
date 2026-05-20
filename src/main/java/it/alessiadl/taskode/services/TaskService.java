@@ -4,20 +4,19 @@ import it.alessiadl.taskode.entities.Repo;
 import it.alessiadl.taskode.entities.Task;
 import it.alessiadl.taskode.entities.Team;
 import it.alessiadl.taskode.entities.TeamMember;
-import it.alessiadl.taskode.entities.enumerations.Difficulty;
-import it.alessiadl.taskode.entities.enumerations.Priority;
-import it.alessiadl.taskode.entities.enumerations.RepoStatus;
-import it.alessiadl.taskode.entities.enumerations.Status;
+import it.alessiadl.taskode.entities.enumerations.*;
 import it.alessiadl.taskode.repositories.RepoRepository;
 import it.alessiadl.taskode.repositories.TaskRepository;
 import it.alessiadl.taskode.repositories.TeamMemberRepository;
 import it.alessiadl.taskode.specifications.TaskSpecifications;
+import it.alessiadl.taskode.support.HistoryEvent;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import it.alessiadl.taskode.support.exceptions.CancelledTaskException;
 import it.alessiadl.taskode.support.exceptions.RepositoryCancelledException;
 import it.alessiadl.taskode.support.exceptions.TaskAlreadyAssignedException;
 import it.alessiadl.taskode.support.exceptions.TaskNotInReviewException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -34,6 +33,8 @@ public class TaskService {
     private RepoRepository repoRepository;
     @Autowired
     private TeamMemberRepository teamMemberRepository;
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public Task addTask(Task task, int repoId){
@@ -49,12 +50,17 @@ public class TaskService {
                 .orElseThrow(()->new RuntimeException("ERROR_NOT_MEMBER"));
         task.setAssigner(assigner);
         taskRepository.save(task);
+        publishTaskEvent(HistoryAction.TASK_ADDED, task, "taskId=" + task.getId() + " " + task.getName());
+
         return task;
     }
     @Transactional
     public void acceptTask(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
+
+        publishTaskEvent(HistoryAction.TASK_ACCEPTED, task, "taskId=" + task.getId() + " " + task.getName());
+
         isRepoActive(task);
         String username=SecurityUtils.getUsername();
         Team team=task.getRepository().getTeam();
@@ -70,11 +76,15 @@ public class TaskService {
 
         taskRepository.save(task);
 
+
     }
     @Transactional
     public void goToReview(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
+
+        publishTaskEvent(HistoryAction.TASK_REVIEW_SENT, task, "taskId=" + task.getId() + " " + task.getName());
+
         isRepoActive(task);
         Integer userId=SecurityUtils.getUserId();
         if(task.getAssignedTo()==null) throw new RuntimeException("ERROR_NOT_ASSIGNED");
@@ -82,36 +92,45 @@ public class TaskService {
 
         task.setStatus(Status.REVIEW);
         taskRepository.save(task);
+
     }
 
     @Transactional
     public void approveReview(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
+
+        publishTaskEvent(HistoryAction.TASK_REVIEW_APPROVED, task, "taskId=" + task.getId() + " " + task.getName());
+
         isRepoActive(task);
         if (task.getStatus() == Status.CANCELLED) throw new CancelledTaskException("ERROR_CANCELLED_TASK");
         if (task.getStatus() != Status.REVIEW) throw new TaskNotInReviewException("ERROR_TASK_NOT_IN_REVIEW");
         task.setStatus(Status.COMPLETED);
         taskRepository.save(task);
+
     }
     @Transactional
     public void rejectReview(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
+        publishTaskEvent(HistoryAction.TASK_REVIEW_REJECTED, task, "taskId=" + task.getId() + " " + task.getName());
         isRepoActive(task);
         if (task.getStatus() == Status.CANCELLED) throw new CancelledTaskException("ERROR_CANCELLED_TASK");
         if (task.getStatus() != Status.REVIEW) throw new TaskNotInReviewException("ERROR_TASK_NOT_IN_REVIEW");
         task.setStatus(Status.IN_PROGRESS);
         taskRepository.save(task);
+
     }
 
     @Transactional
     public void cancelTask(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new RuntimeException("ERROR_TASK_NOT_FOUND"));
+        publishTaskEvent(HistoryAction.TASK_CANCELLED, task, "taskId=" + task.getId() + " " + task.getName());
         isRepoActive(task);
         task.setStatus(Status.CANCELLED);
         taskRepository.save(task);
+
     }
 
     @Transactional(propagation= Propagation.MANDATORY)
@@ -134,5 +153,15 @@ public class TaskService {
                 .and(TaskSpecifications.expiringInDays(expiringDays));
 
         return taskRepository.findAll(spec);
+    }
+
+    private void publishTaskEvent(HistoryAction action, Task task, String details){
+        eventPublisher.publishEvent(
+                new HistoryEvent(
+                        SecurityUtils.getUsername(),
+                        action,
+                        "Task",
+                        task.getRepository().getId(),
+                        details));
     }
 }

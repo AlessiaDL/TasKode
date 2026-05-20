@@ -1,14 +1,17 @@
 package it.alessiadl.taskode.controllers;
 
+import it.alessiadl.taskode.entities.History;
 import it.alessiadl.taskode.entities.Repo;
 import it.alessiadl.taskode.entities.Task;
 import it.alessiadl.taskode.entities.enumerations.Difficulty;
 import it.alessiadl.taskode.entities.enumerations.Priority;
 import it.alessiadl.taskode.entities.enumerations.Status;
+import it.alessiadl.taskode.services.HistoryService;
 import it.alessiadl.taskode.services.TaskService;
 import it.alessiadl.taskode.support.ResponseMessage;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,6 +25,8 @@ import java.util.List;
 public class TaskController {
     @Autowired
     private TaskService taskService;
+    @Autowired
+    private HistoryService historyService;
 
     @PostMapping("/{repoId}")
     @PreAuthorize("@teamSecurity.isOwnerSeniorPM(#teamId)")
@@ -79,12 +84,13 @@ public class TaskController {
             @RequestParam(required = false) Status status,
             @RequestParam(required = false) Priority priority,
             @RequestParam(required = false) Difficulty difficulty,
-            @RequestParam(required = false) LocalDateTime from,
-            @RequestParam(required = false) LocalDateTime to,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
             @RequestParam(required=false) int expiringDays){
         List<Task> tasks = taskService.filterTasks(repo,status, priority, difficulty, from, to,expiringDays);
         return new ResponseEntity<>(tasks, HttpStatus.OK);
     }
+
 
 
 

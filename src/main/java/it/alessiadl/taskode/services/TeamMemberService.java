@@ -2,14 +2,14 @@ package it.alessiadl.taskode.services;
 
 import it.alessiadl.taskode.entities.Team;
 import it.alessiadl.taskode.entities.TeamMember;
-import it.alessiadl.taskode.entities.User;
+import it.alessiadl.taskode.entities.enumerations.HistoryAction;
 import it.alessiadl.taskode.entities.enumerations.Role;
 import it.alessiadl.taskode.repositories.TeamMemberRepository;
 import it.alessiadl.taskode.repositories.TeamRepository;
-import it.alessiadl.taskode.repositories.UserRepository;
+import it.alessiadl.taskode.support.HistoryEvent;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.Repository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,12 +20,13 @@ public class TeamMemberService {
     @Autowired
     private TeamMemberRepository teamMemberRepository;
     @Autowired
-    private UserRepository userRepository;
-    @Autowired
     private TeamRepository teamRepository;
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public void rejectPendingInvitation(int teamId){
+        publishTeamMemberEvent(HistoryAction.INVITATION_REJECTED,teamId);
         String username= SecurityUtils.getUsername();
         Team team=teamRepository.getReferenceById(teamId);
         TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
@@ -35,6 +36,7 @@ public class TeamMemberService {
 
     @Transactional
     public void acceptPendingInvitation(int teamId){
+        publishTeamMemberEvent(HistoryAction.INVITATION_ACCEPTED,teamId);
         String username= SecurityUtils.getUsername();
         Team team=teamRepository.getReferenceById(teamId);
         TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
@@ -48,6 +50,16 @@ public class TeamMemberService {
     public List<TeamMember> getPendingInvitations(){
         String username= SecurityUtils.getUsername();
         return teamMemberRepository.findByUserUsernameAndRole(username, Role.PENDING);
+    }
+
+    private void publishTeamMemberEvent(HistoryAction action, int teamId){
+        eventPublisher.publishEvent(
+                new HistoryEvent(
+                        SecurityUtils.getUsername(),
+                        action,
+                        "Team",
+                        teamId,
+                        action.name()));
     }
 
 

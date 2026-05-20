@@ -1,13 +1,16 @@
 package it.alessiadl.taskode.services;
 
 import it.alessiadl.taskode.entities.*;
+import it.alessiadl.taskode.entities.enumerations.HistoryAction;
 import it.alessiadl.taskode.entities.enumerations.RepoStatus;
 import it.alessiadl.taskode.entities.enumerations.Role;
 import it.alessiadl.taskode.entities.enumerations.Status;
 import it.alessiadl.taskode.repositories.*;
+import it.alessiadl.taskode.support.HistoryEvent;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import it.alessiadl.taskode.support.exceptions.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +31,8 @@ public class TeamService {
     private UserRepository userRepository;
     @Autowired
     private RepoRepository repoRepository;
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public Team createTeam(String name){
@@ -42,10 +47,13 @@ public class TeamService {
         owner.setRole(Role.OWNER);
         teamMemberRepository.save(owner);
 
+        publishTeamEvent(HistoryAction.TEAM_CREATED, savedTeam.getId(), savedTeam.getName());
+
         return savedTeam;
     }
     @Transactional
     public void addMember(int teamId,int userId) throws MemberAlreadyExistsException {
+        publishTeamEvent(HistoryAction.MEMBER_ADDED, teamId, "userId=" + userId);
         User user=userRepository.getReferenceById(userId);
         Team team=teamRepository.getReferenceById(teamId);
         if(teamMemberRepository.existsByTeamAndUser(team,user))
@@ -55,10 +63,13 @@ public class TeamService {
         member.setTeam(team);
         member.setRole(Role.PENDING);
 
+
+
         teamMemberRepository.save(member);
     }
     @Transactional
-    public void removeMember(int teamId,int userId) throws MemberNotFoundException {
+    public void removeMember(int teamId,int userId){
+        publishTeamEvent(HistoryAction.MEMBER_REMOVED, teamId, "userId=" + userId);
         TeamMember member=validateMember(teamId,userId);
         teamMemberRepository.delete(member);
     }
@@ -67,6 +78,7 @@ public class TeamService {
 
     @Transactional
     public void changeMemberRole(int teamId,int userId,Role role){
+        publishTeamEvent(HistoryAction.MEMBER_ROLE_CHANGED, teamId, "userId=" + userId + " role=" + role.name());
         TeamMember member=validateMember(teamId,userId);
         member.setRole(role);
         teamMemberRepository.save(member);
@@ -82,6 +94,7 @@ public class TeamService {
 
     @Transactional
     public void addRepository(int teamId, String repoURL){
+        publishTeamEvent(HistoryAction.REPO_ADDED, teamId, repoURL);
         if (repoRepository.existsByUrl(repoURL)) {
             throw new RuntimeException("ERROR_REPO_URL_ALREADY_EXISTS");
         }
@@ -115,6 +128,7 @@ public class TeamService {
 
     @Transactional
     public void cancelRepository(int repoId, int teamId) {
+        publishTeamEvent(HistoryAction.REPO_CANCELLED, teamId, "repoId=" + repoId);
         Repo repository = repoRepository.findById(repoId)
                 .orElseThrow(() -> new RuntimeException("ERROR_REPOSITORY_NOT_FOUND"));
         if(repository.getTeam().getId()!=teamId) throw new RuntimeException("ERROR_REPOSITORY_NOT_IN_TEAM");
@@ -127,6 +141,16 @@ public class TeamService {
                 taskRepository.save(task);
             }
         }
+    }
+
+    private void publishTeamEvent(HistoryAction action, int teamId, String details){
+        eventPublisher.publishEvent(
+                new HistoryEvent(
+                        SecurityUtils.getUsername(),
+                        action,
+                        "Team",
+                        teamId,
+                        details));
     }
 
 
