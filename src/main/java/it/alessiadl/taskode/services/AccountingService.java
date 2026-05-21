@@ -7,9 +7,9 @@ import it.alessiadl.taskode.support.exceptions.UserNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class AccountingService {
@@ -26,12 +26,14 @@ public class AccountingService {
     }
 
     @Transactional(readOnly = true)
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public Page<User> getAllUsers(Pageable pageable) {
+        return userRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
-    public List<User> searchByUsername(String username){ return userRepository.findByUsernameContaining(username);}
+    public Page<User> searchByUsername(String username, Pageable pageable) {
+        return userRepository.findByUsernameContaining(username, pageable);
+    }
 
     @Transactional(readOnly = true)
     public User getUserById(int id){

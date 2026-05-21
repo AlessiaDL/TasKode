@@ -3,12 +3,10 @@ package it.alessiadl.taskode.support.authorization;
 import it.alessiadl.taskode.entities.*;
 import it.alessiadl.taskode.entities.enumerations.Difficulty;
 import it.alessiadl.taskode.entities.enumerations.Role;
-import it.alessiadl.taskode.repositories.RepoRepository;
 import it.alessiadl.taskode.repositories.TaskRepository;
 import it.alessiadl.taskode.repositories.TeamMemberRepository;
 import it.alessiadl.taskode.repositories.TeamRepository;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
-import it.alessiadl.taskode.support.exceptions.MemberNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import java.util.Optional;
@@ -30,6 +28,7 @@ public class TeamSecurity {
         Optional<TeamMember> memberOp= teamMemberRepository.findByUserUsernameAndTeam(username, task.getRepository().getTeam());
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
+        if(member.getRole()==Role.PENDING) return false;
         if (task.getDifficulty() == Difficulty.MEDIUM || task.getDifficulty() == Difficulty.HARD)
             return member.getRole() != Role.DEV_JUNIOR;
         return true;
@@ -43,7 +42,7 @@ public class TeamSecurity {
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
-        return role != Role.DEV_JUNIOR && role!=Role.DEV_SENIOR;
+        return role != Role.DEV_JUNIOR && role!=Role.DEV_SENIOR && role != Role.PENDING;
     }
 
     public boolean isOwnerSeniorPM(int teamId) {
@@ -54,7 +53,7 @@ public class TeamSecurity {
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
-        return role != Role.DEV_JUNIOR;
+        return role != Role.DEV_JUNIOR && role != Role.PENDING;
     }
 
 
@@ -75,6 +74,6 @@ public class TeamSecurity {
         Optional<Team> teamOp = teamRepository.findById(teamId);
         if (teamOp.isEmpty()) return false;
         Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
-        return memberOp.isPresent();
+        return memberOp.isPresent() && memberOp.get().getRole()!=Role.PENDING;
     }
 }

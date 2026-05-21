@@ -1,6 +1,5 @@
 package it.alessiadl.taskode.controllers;
 
-import it.alessiadl.taskode.entities.History;
 import it.alessiadl.taskode.entities.Repo;
 import it.alessiadl.taskode.entities.Task;
 import it.alessiadl.taskode.entities.enumerations.Difficulty;
@@ -11,6 +10,8 @@ import it.alessiadl.taskode.services.TaskService;
 import it.alessiadl.taskode.support.ResponseMessage;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -78,7 +79,7 @@ public class TaskController {
 
     @GetMapping
     @PreAuthorize("@teamSecurity.isMember(#teamId)")
-    public ResponseEntity<List<Task>> filterTasks(
+    public ResponseEntity<Page<Task>> filterTasks(
             @PathVariable int teamId,
             @RequestParam(required=true) Repo repo,
             @RequestParam(required = false) Status status,
@@ -86,8 +87,10 @@ public class TaskController {
             @RequestParam(required = false) Difficulty difficulty,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
-            @RequestParam(required=false) int expiringDays){
-        List<Task> tasks = taskService.filterTasks(repo,status, priority, difficulty, from, to,expiringDays);
+            @RequestParam(required=false) Integer expiringDays,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue="20") int size){
+        Page<Task> tasks = taskService.filterTasks(repo,status, priority, difficulty, from, to,expiringDays, PageRequest.of(page,size));
         return new ResponseEntity<>(tasks, HttpStatus.OK);
     }
 

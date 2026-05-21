@@ -14,13 +14,14 @@ import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import it.alessiadl.taskode.support.exceptions.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 public class TaskService {
@@ -140,7 +141,7 @@ public class TaskService {
 
     //Filtri personalizzati. Usa specifications
     @Transactional(readOnly = true)
-    public List<Task> filterTasks(Repo repo,Status status, Priority priority, Difficulty difficulty, LocalDateTime from, LocalDateTime to, int expiringDays) {
+    public Page<Task> filterTasks(Repo repo,Status status, Priority priority, Difficulty difficulty, LocalDateTime from, LocalDateTime to, int expiringDays, Pageable pageable) {
         Specification<Task> spec = Specification
                 .where(TaskSpecifications.hasRepo(repo))
                 .and(TaskSpecifications.hasStatus(status))
@@ -149,7 +150,7 @@ public class TaskService {
                 .and(TaskSpecifications.createdBetween(from, to))
                 .and(TaskSpecifications.expiringInDays(expiringDays));
 
-        return taskRepository.findAll(spec);
+        return taskRepository.findAll(spec,pageable);
     }
 
     private void publishTaskEvent(HistoryAction action, Task task, String details){

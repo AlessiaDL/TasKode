@@ -6,6 +6,8 @@ import it.alessiadl.taskode.repositories.HistoryRepository;
 import it.alessiadl.taskode.specifications.HistorySpecifications;
 import it.alessiadl.taskode.support.HistoryEvent;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -51,10 +53,11 @@ public class HistoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<History> filterHistory(String entityType, int entityId,
+    public Page<History> filterHistory(String entityType, int entityId,
                                        HistoryAction action, String username,
                                        Boolean success,
-                                       LocalDateTime from, LocalDateTime to) {
+                                       LocalDateTime from, LocalDateTime to,
+                                       Pageable pageable) {
         Specification<History> spec = Specification
                 .where(HistorySpecifications.hasEntityType(entityType))
                 .and(HistorySpecifications.hasEntityId(entityId))
@@ -63,6 +66,6 @@ public class HistoryService {
                 .and(HistorySpecifications.isSuccess(success))
                 .and(HistorySpecifications.createdBetween(from, to));
 
-        return historyRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return historyRepository.findAll(spec, pageable);
     }
 }

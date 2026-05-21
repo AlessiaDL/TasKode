@@ -4,11 +4,11 @@ import it.alessiadl.taskode.entities.User;
 import it.alessiadl.taskode.services.AccountingService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -24,15 +24,20 @@ public class AccountingController {
     }
 
     @GetMapping
-    public ResponseEntity<List<User>> getAll() {
-        List<User> users= accountingService.getAllUsers();
-        return new ResponseEntity<>(users,HttpStatus.OK);
+    public ResponseEntity<Page<User>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        Page<User> users = accountingService.getAllUsers(PageRequest.of(page, size));
+        return new ResponseEntity<>(users, HttpStatus.OK);
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<User>> searchByUsername(@RequestParam String username){
-        List<User> result=accountingService.searchByUsername(username);
-        return new ResponseEntity<>(result,HttpStatus.OK);
+    public ResponseEntity<Page<User>> searchByUsername(
+            @RequestParam String username,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        Page<User> result = accountingService.searchByUsername(username, PageRequest.of(page, size));
+        return new ResponseEntity<>(result, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
