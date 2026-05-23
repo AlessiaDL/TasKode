@@ -1,6 +1,7 @@
 package it.alessiadl.taskode.entities;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.alessiadl.taskode.entities.enumerations.RepoStatus;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
@@ -32,7 +33,8 @@ public class Repo {
     @JoinColumn(name="teamID",nullable=false)
     private Team team;
 
-    @OneToMany(mappedBy = "repository",cascade=CascadeType.PERSIST,orphanRemoval = false)
+    @OneToMany(mappedBy = "repository",cascade=CascadeType.PERSIST,orphanRemoval = false,fetch = FetchType.EAGER)
+    @JsonIgnoreProperties({"repo"})
     private List<Task> tasks;
 
     @Column(name="status",nullable=false,length=50)

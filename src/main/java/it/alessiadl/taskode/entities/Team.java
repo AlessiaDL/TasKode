@@ -1,5 +1,6 @@
 package it.alessiadl.taskode.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -23,9 +24,10 @@ public class Team {
     @Column(name="name",nullable=false,length=50)
     private String name;
 
-    @OneToMany(mappedBy = "team",cascade=CascadeType.ALL,orphanRemoval=true)
+    @OneToMany(mappedBy = "team",cascade=CascadeType.ALL,orphanRemoval=true,fetch = FetchType.EAGER)
+    @JsonIgnoreProperties({"team"})
     private List<TeamMember> members;
 
-    @OneToMany(mappedBy="team",cascade=CascadeType.ALL,orphanRemoval=true)
+    @OneToMany(mappedBy="team",cascade=CascadeType.ALL,orphanRemoval=true,fetch = FetchType.EAGER)
     private List<Repo> repositories;
 }

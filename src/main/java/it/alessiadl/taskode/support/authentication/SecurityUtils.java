@@ -26,7 +26,11 @@ public class SecurityUtils {
 
     public static Integer getUserId() {
         Jwt jwt = getJwtToken();
-        return (Integer) jwt.getClaims().get("userId");
+        Object userId = jwt.getClaims().get("userId");
+        if (userId instanceof Long) {
+            return ((Long) userId).intValue();
+        }
+        return (Integer) userId;
     }
 
 

@@ -94,6 +94,12 @@ public class TeamController {
 
     }
 
+    @GetMapping("/my")
+    public ResponseEntity<List<TeamMember>> getMyTeams() {
+        List<TeamMember> teams = teamService.getMyTeams();
+        return new ResponseEntity<>(teams, HttpStatus.OK);
+    }
+
     @GetMapping("/{teamId}/repos/{repoId}/history")
     @PreAuthorize("@teamSecurity.isMember(#teamId)")
     public ResponseEntity<Page<History>> getRepoHistory(

@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class TaskService {
@@ -151,6 +152,20 @@ public class TaskService {
                 .and(TaskSpecifications.expiringInDays(expiringDays));
 
         return taskRepository.findAll(spec,pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Task> getActiveTasksByRepo(int repoId) {
+        return taskRepository.findByRepositoryIdAndStatusNot(repoId, Status.CANCELLED);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Task> getActiveTasks() {
+        int userId = SecurityUtils.getUserId();
+        return taskRepository.findByAssignedToUserIdAndStatusIn(
+                userId,
+                List.of(Status.IN_PROGRESS, Status.REVIEW)
+        );
     }
 
     private void publishTaskEvent(HistoryAction action, Task task, String details){

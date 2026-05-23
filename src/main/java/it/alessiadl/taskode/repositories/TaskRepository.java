@@ -21,5 +21,8 @@ public interface TaskRepository extends JpaRepository<Task,Integer>, JpaSpecific
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Task> findById(int id);
 
+    List<Task> findByAssignedToUserIdAndStatusIn(int userId, List<Status> statuses);
+
+    List<Task> findByRepositoryIdAndStatusNot(int repoId, Status status);
 
 }

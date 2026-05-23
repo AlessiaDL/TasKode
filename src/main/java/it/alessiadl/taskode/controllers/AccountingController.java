@@ -1,7 +1,9 @@
 package it.alessiadl.taskode.controllers;
 
+import it.alessiadl.taskode.entities.Task;
 import it.alessiadl.taskode.entities.User;
 import it.alessiadl.taskode.services.AccountingService;
+import it.alessiadl.taskode.services.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -10,11 +12,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/users")
 public class AccountingController {
     @Autowired
     private AccountingService accountingService;
+    @Autowired
+    private TaskService taskService;
 
 
     @PostMapping("/register")
@@ -44,5 +50,11 @@ public class AccountingController {
     public ResponseEntity<User> getUserById(@PathVariable int id) {
             User user = accountingService.getUserById(id);
             return new ResponseEntity<>(user, HttpStatus.OK);
+    }
+
+    @GetMapping("/me/tasks/active")
+    public ResponseEntity<List<Task>> getActiveTasks() {
+        List<Task> tasks = taskService.getActiveTasks();
+        return new ResponseEntity<>(tasks, HttpStatus.OK);
     }
 }

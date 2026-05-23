@@ -143,6 +143,14 @@ public class TeamService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public List<TeamMember> getMyTeams(){
+        Integer userId = SecurityUtils.getUserId();
+        User user = userRepository.findById(userId)
+                .orElseThrow(()->new UserNotFoundException("ERROR_USER_NOT_FOUND"));
+        return teamMemberRepository.findByUserAndRoleNot(user, Role.PENDING);
+    }
+
     private void publishTeamEvent(HistoryAction action, int teamId, String details){
         eventPublisher.publishEvent(
                 new HistoryEvent(

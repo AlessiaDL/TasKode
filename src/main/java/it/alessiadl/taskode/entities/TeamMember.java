@@ -1,5 +1,6 @@
 package it.alessiadl.taskode.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.alessiadl.taskode.entities.enumerations.Role;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
