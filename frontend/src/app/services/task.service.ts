@@ -39,6 +39,14 @@ export class TaskService {
     return this.http.post(`${this.baseUrl}/${teamId}/tasks/${taskId}/cancel`, {});
   }
 
+  getActiveTasksByRepo(teamId: number, repoId: number): Observable<Task[]> {
+    return this.http.get<Task[]>(`${this.baseUrl}/${teamId}/tasks/repo/${repoId}/active`);
+  }
+
+  getActiveTasksByTeam(teamId: number): Observable<Task[]> {
+    return this.http.get<Task[]>(`${this.baseUrl}/${teamId}/tasks/active`);
+  }
+
   filterTasks(teamId: number, repoId: number,
               page: number = 0, size: number = 20,
               status?: Status, priority?: Priority, difficulty?: Difficulty,

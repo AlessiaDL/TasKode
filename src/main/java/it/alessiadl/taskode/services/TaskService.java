@@ -140,23 +140,22 @@ public class TaskService {
 
     }
 
-    //Filtri personalizzati. Usa specifications
-    @Transactional(readOnly = true)
-    public Page<Task> filterTasks(Repo repo,Status status, Priority priority, Difficulty difficulty, LocalDateTime from, LocalDateTime to, int expiringDays, Pageable pageable) {
-        Specification<Task> spec = Specification
-                .where(TaskSpecifications.hasRepo(repo))
-                .and(TaskSpecifications.hasStatus(status))
-                .and(TaskSpecifications.hasPriority(priority))
-                .and(TaskSpecifications.hasDifficulty(difficulty))
-                .and(TaskSpecifications.createdBetween(from, to))
-                .and(TaskSpecifications.expiringInDays(expiringDays));
 
-        return taskRepository.findAll(spec,pageable);
-    }
 
     @Transactional(readOnly = true)
     public List<Task> getActiveTasksByRepo(int repoId) {
-        return taskRepository.findByRepositoryIdAndStatusNot(repoId, Status.CANCELLED);
+        return taskRepository.findByRepositoryIdAndStatusIn(
+                repoId,
+                List.of(Status.TO_DO, Status.IN_PROGRESS, Status.REVIEW)
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<Task> getActiveTasksByTeam(int teamId) {
+        return taskRepository.findByRepositoryTeamIdAndStatusIn(
+                teamId,
+                List.of(Status.TO_DO, Status.IN_PROGRESS, Status.REVIEW)
+        );
     }
 
     @Transactional(readOnly = true)
@@ -176,5 +175,19 @@ public class TaskService {
                         "Task",
                         task.getRepository().getId(),
                         details));
+    }
+
+    //Filtri personalizzati. Usa specifications
+    @Transactional(readOnly = true)
+    public Page<Task> filterTasks(Repo repo,Status status, Priority priority, Difficulty difficulty, LocalDateTime from, LocalDateTime to, int expiringDays, Pageable pageable) {
+        Specification<Task> spec = Specification
+                .where(TaskSpecifications.hasRepo(repo))
+                .and(TaskSpecifications.hasStatus(status))
+                .and(TaskSpecifications.hasPriority(priority))
+                .and(TaskSpecifications.hasDifficulty(difficulty))
+                .and(TaskSpecifications.createdBetween(from, to))
+                .and(TaskSpecifications.expiringInDays(expiringDays));
+
+        return taskRepository.findAll(spec,pageable);
     }
 }

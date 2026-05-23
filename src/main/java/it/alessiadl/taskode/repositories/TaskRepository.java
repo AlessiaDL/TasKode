@@ -23,6 +23,8 @@ public interface TaskRepository extends JpaRepository<Task,Integer>, JpaSpecific
 
     List<Task> findByAssignedToUserIdAndStatusIn(int userId, List<Status> statuses);
 
-    List<Task> findByRepositoryIdAndStatusNot(int repoId, Status status);
+    List<Task> findByRepositoryIdAndStatusIn(int repoId, List<Status> statuses);
+
+    List<Task> findByRepositoryTeamIdAndStatusIn(int teamId, List<Status> statuses);
 
 }

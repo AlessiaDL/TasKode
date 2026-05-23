@@ -1,0 +1,69 @@
+<div class="overlay">
+
+<div class="teams-card">
+
+<div *ngFor="let item of teamMembers" class="panel">
+  <div class="panel-header">
+    <div class="panel-close"></div>
+    <span>{{ item.team.name }}</span>
+  </div>
+  <div class="panel-inner">
+    <h1> Role:{{ item.role }}</h1>
+    <h4> Members:{{ item.team.members.length }}</h4>
+    <h4> Projects:{{ item.team.repositories.length}}</h4>
+    <h4> Active tasks:{{ getActiveTasks(item) }}</h4>
+    <p></p>
+    <button>Cool!</button>
+  </div>
+</div>
+<div>
+</div>
+
+
+<article class="taskbar">
+  <ul class="top-level-menu">
+    <li class="tasktray">
+      <div class="taskbar-info">
+        <span id="username">[{{username}}@taskode ~]$</span>
+        <span>   teams: {{ teamMembers.length }} </span>
+        <span id="ff">| active tasks: {{userActiveTasks.length}} |</span>
+        <span id="time"> {{ currentTime }}</span>
+      </div>
+    </li>
+  </ul>
+</article>
+</div>
+
+
+
+<div class="sidebar">
+
+<div class="tab-body">
+
+  <menu role="tablist">
+
+    <li role="tab" [attr.aria-selected]="activeTab === 'inviti'" (click)="activeTab = 'inviti'"><a>INVITI</a></li>
+
+
+    <li role="tab" [attr.aria-selected]="activeTab === 'nuovo-team'" (click)="activeTab = 'nuovo-team'"><a>NUOVO TEAM</a></li>
+  </menu>
+  <div class="window" role="tabpanel">
+    <div class="window-body">
+      <div *ngIf="activeTab === 'inviti'">
+        <div *ngIf="invitations.length===0"> sembra che nessuno ti voglia nel suo team :P</div>
+
+        <div *ngFor="let inv of invitations"> {{inv.team.name}}
+          <button class="b-accetta">ACCETTA</button>
+          <button class="b-rifiuta">RIFIUTA</button>
+        </div>
+      </div>
+      <div *ngIf="activeTab === 'nuovo-team'"></div>
+    </div>
+  </div>
+
+
+
+
+</div>
+</div>
+</div>

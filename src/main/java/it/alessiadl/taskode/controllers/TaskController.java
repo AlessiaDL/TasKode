@@ -77,6 +77,13 @@ public class TaskController {
         return new ResponseEntity<>(new ResponseMessage("task cancelled"),HttpStatus.OK);
     }
 
+    @GetMapping("/active")
+    @PreAuthorize("@teamSecurity.isMember(#teamId)")
+    public ResponseEntity<List<Task>> getActiveTasksByTeam(@PathVariable int teamId) {
+        List<Task> tasks = taskService.getActiveTasksByTeam(teamId);
+        return new ResponseEntity<>(tasks, HttpStatus.OK);
+    }
+
     @GetMapping("/repo/{repoId}/active")
     @PreAuthorize("@teamSecurity.isMember(#teamId)")
     public ResponseEntity<List<Task>> getActiveTasksByRepo(@PathVariable int teamId,
