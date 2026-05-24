@@ -57,6 +57,27 @@
 
 
 
+.teams-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: var(--sidebar-width);
+  bottom: var(--taskbar-height);
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 2px solid #522a40;
+  padding: 16px;
+  box-sizing: border-box;
+  box-shadow:
+    inset 4px 4px 0px #000000,
+    inset 10px 10px 0px #8b3a6b,
+    inset -3px -3px 0px #b05090,
+    inset -7px -7px 0px #8b3a6b;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .panel {border:2px solid #8b3a6b;
   padding:6px 6px 6px 6px;
   background:#1a0a1a;
@@ -171,6 +192,7 @@ body {
   left: 0;
   right: 0;
   height: var(--taskbar-height);
+  box-sizing: border-box;
   background: #8b3a6b;
   color: #E8E6E1;
   padding: 4px 10px;
@@ -239,8 +261,6 @@ menu[role="tablist"] li[aria-selected="true"] a {
   display: flex;
   flex-direction: row;
   min-height: 0;
-  height: 100%;
-
 }
 
 .tab-body .window {
@@ -256,16 +276,74 @@ menu[role="tablist"] li[aria-selected="true"] a {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  height: 96vh;
 }
 .teams-card {
-  position: fixed;
-  overflow-y: auto;
-  overflow-x:hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding-right: 2vw;
-  top: 0;
-  left: 0;
-  right: var(--sidebar-width);
-  bottom: var(--taskbar-height);
 }
 
+.retro-input{
+  display: block;
+  width:100%;
+  margin-bottom:4vh;
+  margin-top:4vh;
+  height: 5vh;
+  font-size: 2.5vh;
+}
+
+.bottom-sidebar {
+  position: fixed;
+  right: 0;
+  bottom: var(--taskbar-height);
+  width: calc(var(--sidebar-width) * 0.72);
+  height: 45vh;
+  box-sizing: border-box;
+}
+
+.bottom-sidebar .window {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.bottom-sidebar .window-body {
+  padding: 0;
+  height: calc(100% - 18px);
+}
+
+.clippy-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.title-bar {
+  background: linear-gradient(to right, #2a0a2a, #8b3a6b);
+}
+
+.title-bar-text {
+  color: #E8E6E1;
+}
+
+.title-bar-controls button {
+  padding: 0;
+  border-radius: 0;
+  font-size: unset;
+  min-width: 16px;
+  min-height: 14px;
+  box-shadow: none;
+}
+
+.nuovo-team {
+  height: 10vh;
+  font-size: 2vh;
+}
+
+.nuovo-team:hover {
+  font-size: 2vh;
+}

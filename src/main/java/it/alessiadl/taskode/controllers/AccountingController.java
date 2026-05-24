@@ -29,6 +29,12 @@ public class AccountingController {
             return new ResponseEntity<>(added, HttpStatus.CREATED);
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<User> syncMe() {
+        User user = accountingService.syncUser();
+        return new ResponseEntity<>(user, HttpStatus.OK);
+    }
+
     @GetMapping
     public ResponseEntity<Page<User>> getAll(
             @RequestParam(defaultValue = "0") int page,

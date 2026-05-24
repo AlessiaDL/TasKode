@@ -21,6 +21,10 @@ export class UserService {
     return this.http.get<User>(`${this.baseUrl}/${id}`);
   }
 
+  syncMe(): Observable<User> {
+    return this.http.get<User>(`${this.baseUrl}/me`);
+  }
+
   searchByUsername(username: string, page: number, size: number): Observable<any> {
     return this.http.get(`${this.baseUrl}/search?username=${username}&page=${page}&size=${size}`);
   }

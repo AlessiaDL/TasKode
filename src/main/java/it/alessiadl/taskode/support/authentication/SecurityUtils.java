@@ -33,6 +33,9 @@ public class SecurityUtils {
         return (Integer) userId;
     }
 
+    public static String getKeycloakId() {
+        return getJwtToken().getSubject();
+    }
 
 
 

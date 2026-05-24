@@ -13,7 +13,7 @@ export class TeamService{
   constructor(private http: HttpClient) {}
 
   createTeam(name: string): Observable<any> {
-    return this.http.get(`${this.baseUrl}?name=${name}`, {});
+    return this.http.post(`${this.baseUrl}?name=${name}`, {});
   }
 
   addMember(userId: number,teamId: number): Observable<any> {

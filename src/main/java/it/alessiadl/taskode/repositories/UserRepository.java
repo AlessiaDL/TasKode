@@ -13,5 +13,5 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User,Integer> {
     Page<User> findByUsernameContaining(String username, Pageable pageable);
     boolean existsByEmail(String email);
-
+    Optional<User> findByKeycloakId(String keycloakId);
 }

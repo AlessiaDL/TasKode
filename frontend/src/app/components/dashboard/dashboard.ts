@@ -6,6 +6,8 @@ import {TeamMemberService} from '../../services/team-member.service';
 import {UserService} from '../../services/user.service';
 import {TaskService} from '../../services/task.service';
 import {Task} from '../../models/task.model';
+import {Team} from '../../models/team.model';
+import {Observable} from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -22,6 +24,7 @@ export class Dashboard implements OnInit{
   userActiveTasks: Task[] = []
   activeTasksCount: {[teamId: number]: number} = {}
   activeTab: string = 'inviti'
+  newTeamName: string = '';
 
   constructor(private teamService: TeamService,
               private teamMemberService: TeamMemberService,
@@ -30,30 +33,39 @@ export class Dashboard implements OnInit{
               private taskService: TaskService) {}
 
   ngOnInit() {
-    this.teamService.getMyTeams().subscribe
-    (data => {
-      this.teamMembers = data;
-      this.username = data[0].user.username;
-
-      data.forEach(m =>
-        this.taskService.getActiveTasksByTeam(m.team.id).subscribe(tasks =>
-          this.activeTasksCount[m.team.id] = tasks.length
-        )
-
-      );
-    });
-
-    this.teamMemberService.getPendingInvitations().subscribe(data => this.invitations = data);
-
     setInterval(() => {
       this.currentTime = new Date().toLocaleTimeString('it-IT');
       this.cdr.detectChanges();
     }, 1000);
 
-    this.userService.getActiveTasks().subscribe(data => this.userActiveTasks = data);
+    this.userService.syncMe().subscribe(() => {
+      this.loadTeams();
+      this.teamMemberService.getPendingInvitations().subscribe(data => this.invitations = data);
+      this.userService.getActiveTasks().subscribe(data => this.userActiveTasks = data);
+    });
+  }
+
+  loadTeams() {
+    this.teamService.getMyTeams().subscribe(data => {
+      this.teamMembers = data;
+      this.username = data[0].user.username;
+      data.forEach(m =>
+        this.taskService.getActiveTasksByTeam(m.team.id).subscribe(tasks =>
+          this.activeTasksCount[m.team.id] = tasks.length
+        )
+      );
+    });
   }
 
   getActiveTasks(item: TeamMember): number {
     return this.activeTasksCount[item.team.id] ?? 0;
   }
+
+  createTeam(name: string) {
+
+    this.teamService.createTeam(name).subscribe(data => {this.newTeamName=data.name, this.loadTeams();});
+
+  }
+
+
 }

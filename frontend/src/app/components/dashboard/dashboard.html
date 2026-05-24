@@ -1,24 +1,22 @@
 <div class="overlay">
-
-<div class="teams-card">
-
-<div *ngFor="let item of teamMembers" class="panel">
-  <div class="panel-header">
-    <div class="panel-close"></div>
-    <span>{{ item.team.name }}</span>
-  </div>
-  <div class="panel-inner">
-    <h1> Role:{{ item.role }}</h1>
-    <h4> Members:{{ item.team.members.length }}</h4>
-    <h4> Projects:{{ item.team.repositories.length}}</h4>
-    <h4> Active tasks:{{ getActiveTasks(item) }}</h4>
-    <p></p>
-    <button>Cool!</button>
+<div class="teams-container">
+  <div class="teams-card">
+    <div *ngFor="let item of teamMembers" class="panel">
+      <div class="panel-header">
+        <div class="panel-close"></div>
+        <span>{{ item.team.name }}</span>
+      </div>
+      <div class="panel-inner">
+        <h1> Role:{{ item.role }}</h1>
+        <h4> Members:{{ item.team.members.length }}</h4>
+        <h4> Projects:{{ item.team.repositories.length}}</h4>
+        <h4> Active tasks:{{ getActiveTasks(item) }}</h4>
+        <p></p>
+        <button>Connettiti al sistema...</button>
+      </div>
+    </div>
   </div>
 </div>
-<div>
-</div>
-
 
 <article class="taskbar">
   <ul class="top-level-menu">
@@ -32,38 +30,51 @@
     </li>
   </ul>
 </article>
-</div>
 
 
 
 <div class="sidebar">
-
-<div class="tab-body">
-
-  <menu role="tablist">
-
-    <li role="tab" [attr.aria-selected]="activeTab === 'inviti'" (click)="activeTab = 'inviti'"><a>INVITI</a></li>
-
-
-    <li role="tab" [attr.aria-selected]="activeTab === 'nuovo-team'" (click)="activeTab = 'nuovo-team'"><a>NUOVO TEAM</a></li>
-  </menu>
-  <div class="window" role="tabpanel">
-    <div class="window-body">
-      <div *ngIf="activeTab === 'inviti'">
-        <div *ngIf="invitations.length===0"> sembra che nessuno ti voglia nel suo team :P</div>
-
-        <div *ngFor="let inv of invitations"> {{inv.team.name}}
-          <button class="b-accetta">ACCETTA</button>
-          <button class="b-rifiuta">RIFIUTA</button>
+  <div class="tab-body">
+    <menu role="tablist">
+      <li role="tab" [attr.aria-selected]="activeTab === 'inviti'" (click)="activeTab = 'inviti'"><a>INVITI</a></li>
+      <li role="tab" [attr.aria-selected]="activeTab === 'nuovo-team'" (click)="activeTab = 'nuovo-team'"><a>NUOVO TEAM</a></li>
+    </menu>
+    <div class="window" role="tabpanel">
+      <div class="window-body">
+        <div *ngIf="activeTab === 'inviti'">
+          <div *ngIf="invitations.length===0"> sembra che nessuno ti voglia nel suo team :P</div>
+          <div *ngFor="let inv of invitations"> {{inv.team.name}}
+            <button class="b-accetta">ACCETTA</button>
+            <button class="b-rifiuta">RIFIUTA</button>
+          </div>
+        </div>
+        <div *ngIf="activeTab === 'nuovo-team'">
+          <div>vuoi compagnia? crea un nuovo team</div>
+          <input
+            class="retro-input"
+            type="text"
+            placeholder="nome team..."
+            [value]="newTeamName"
+            (input)="newTeamName = $any($event.target).value"
+          />
+          <button class="nuovo-team" (click)="createTeam(newTeamName)">CREA UN NUOVO TEAM </button>
         </div>
       </div>
-      <div *ngIf="activeTab === 'nuovo-team'"></div>
     </div>
   </div>
+</div>
 
-
-
-
+<div class="bottom-sidebar">
+  <div class="window">
+    <div class="title-bar">
+      <div class="title-bar-text">clippy</div>
+      <div class="title-bar-controls">
+      </div>
+    </div>
+    <div class="window-body">
+      <img src="images/Clippy.webp" class="clippy-img"/>
+    </div>
+  </div>
 </div>
 </div>
-</div>
+

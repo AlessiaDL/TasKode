@@ -41,11 +41,14 @@ public class TeamService {
         Team savedTeam=teamRepository.save(team);
 
         TeamMember owner=new TeamMember();
-        Integer userId= SecurityUtils.getUserId();
-        owner.setUser(userRepository.getReferenceById(userId));
+        String keycloakId = SecurityUtils.getKeycloakId();
+        User user = userRepository.findByKeycloakId(keycloakId)
+                .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
+        owner.setUser(user);
         owner.setTeam(savedTeam);
         owner.setRole(Role.OWNER);
         teamMemberRepository.save(owner);
+
 
         publishTeamEvent(HistoryAction.TEAM_CREATED, savedTeam.getId(), savedTeam.getName());
 
@@ -145,8 +148,8 @@ public class TeamService {
 
     @Transactional(readOnly = true)
     public List<TeamMember> getMyTeams(){
-        Integer userId = SecurityUtils.getUserId();
-        User user = userRepository.findById(userId)
+        String keycloakId = SecurityUtils.getKeycloakId();
+        User user = userRepository.findByKeycloakId(keycloakId)
                 .orElseThrow(()->new UserNotFoundException("ERROR_USER_NOT_FOUND"));
         return teamMemberRepository.findByUserAndRoleNot(user, Role.PENDING);
     }

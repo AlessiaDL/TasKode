@@ -17,12 +17,15 @@ public class User {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     @Column(name="id",nullable=false)
-    private int id;
+    private Integer id;
 
     @Column(name="username",nullable=false,length=50,unique=true)
     private String username;
 
     @Column(name="email",nullable=false,length=90,unique = true)
     private String email;
+
+    @Column(name="keycloak_id", nullable=true, unique=true,length=36)
+    private String keycloakId;
 
 }
