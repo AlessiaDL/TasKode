@@ -30,7 +30,7 @@ export class Landing implements OnInit {
       this.cdr.detectChanges();
     }, 500);
 
-    setTimeout(() => this.typeNext(), 2000);
+    setTimeout(() => this.typeNext(), 1800);
   }
 
   typeNext() {

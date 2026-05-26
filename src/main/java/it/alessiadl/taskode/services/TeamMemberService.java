@@ -28,9 +28,9 @@ public class TeamMemberService {
     @Transactional
     public void rejectPendingInvitation(int teamId){
         publishTeamMemberEvent(HistoryAction.INVITATION_REJECTED,teamId);
-        String username= SecurityUtils.getUsername();
+        String userId= SecurityUtils.getUserKeycloakId();
         Team team=teamRepository.getReferenceById(teamId);
-        TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
+        TeamMember invitations=teamMemberRepository.findByUserKeycloakIdAndTeam(userId,team)
                 .orElseThrow(()->new InvitationNotFoundException("ERROR_INVITATION_NOT_FOUND"));
         teamMemberRepository.delete(invitations);
     }
@@ -38,9 +38,9 @@ public class TeamMemberService {
     @Transactional
     public void acceptPendingInvitation(int teamId){
         publishTeamMemberEvent(HistoryAction.INVITATION_ACCEPTED,teamId);
-        String username= SecurityUtils.getUsername();
+        String userId= SecurityUtils.getUserKeycloakId();
         Team team=teamRepository.getReferenceById(teamId);
-        TeamMember invitations=teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
+        TeamMember invitations=teamMemberRepository.findByUserKeycloakIdAndTeam(userId,team)
                 .orElseThrow(()->new InvitationNotFoundException("ERROR_INVITATION_NOT_FOUND"));
         invitations.setRole(Role.DEV_JUNIOR);
         teamMemberRepository.save(invitations);
@@ -49,8 +49,8 @@ public class TeamMemberService {
 
     @Transactional(readOnly=true)
     public List<TeamMember> getPendingInvitations(){
-        String username= SecurityUtils.getUsername();
-        return teamMemberRepository.findByUserUsernameAndRole(username, Role.PENDING);
+        String userId= SecurityUtils.getUserKeycloakId();
+        return teamMemberRepository.findByUserKeycloakIdAndRole(userId, Role.PENDING);
     }
 
     private void publishTeamMemberEvent(HistoryAction action, int teamId){

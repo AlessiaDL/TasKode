@@ -41,7 +41,7 @@ public class TeamService {
         Team savedTeam=teamRepository.save(team);
 
         TeamMember owner=new TeamMember();
-        String keycloakId = SecurityUtils.getKeycloakId();
+        String keycloakId = SecurityUtils.getUserKeycloakId();
         User user = userRepository.findByKeycloakId(keycloakId)
                 .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
         owner.setUser(user);
@@ -55,9 +55,10 @@ public class TeamService {
         return savedTeam;
     }
     @Transactional
-    public void addMember(int teamId,int userId) throws MemberAlreadyExistsException {
-        publishTeamEvent(HistoryAction.MEMBER_ADDED, teamId, "userId=" + userId);
-        User user=userRepository.getReferenceById(userId);
+    public void addMember(int teamId, String keycloakId) throws MemberAlreadyExistsException {
+        publishTeamEvent(HistoryAction.MEMBER_ADDED, teamId, "keycloakId=" + keycloakId);
+        User user = userRepository.findByKeycloakId(keycloakId)
+                .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
         Team team=teamRepository.getReferenceById(teamId);
         if(teamMemberRepository.existsByTeamAndUser(team,user))
             throw new MemberAlreadyExistsException("ERROR_MEMBER_ALREADY_IN_TEAM");
@@ -65,24 +66,19 @@ public class TeamService {
         member.setUser(user);
         member.setTeam(team);
         member.setRole(Role.PENDING);
-
-
-
         teamMemberRepository.save(member);
     }
     @Transactional
-    public void removeMember(int teamId,int userId){
-        publishTeamEvent(HistoryAction.MEMBER_REMOVED, teamId, "userId=" + userId);
-        TeamMember member=validateMember(teamId,userId);
+    public void removeMember(int teamId, String keycloakId){
+        publishTeamEvent(HistoryAction.MEMBER_REMOVED, teamId, "keycloakId=" + keycloakId);
+        TeamMember member=validateMember(teamId, keycloakId);
         teamMemberRepository.delete(member);
     }
 
-
-
     @Transactional
-    public void changeMemberRole(int teamId,int userId,Role role){
-        publishTeamEvent(HistoryAction.MEMBER_ROLE_CHANGED, teamId, "userId=" + userId + " role=" + role.name());
-        TeamMember member=validateMember(teamId,userId);
+    public void changeMemberRole(int teamId, String keycloakId, Role role){
+        publishTeamEvent(HistoryAction.MEMBER_ROLE_CHANGED, teamId, "keycloakId=" + keycloakId + " role=" + role.name());
+        TeamMember member=validateMember(teamId, keycloakId);
         member.setRole(role);
         teamMemberRepository.save(member);
     }
@@ -120,8 +116,8 @@ public class TeamService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public TeamMember validateMember(int teamId,int userId){
-        User user = userRepository.findById(userId)
+    public TeamMember validateMember(int teamId, String keycloakId){
+        User user = userRepository.findByKeycloakId(keycloakId)
                 .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
         Team team = teamRepository.findById(teamId)
                 .orElseThrow(() -> new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
@@ -148,7 +144,7 @@ public class TeamService {
 
     @Transactional(readOnly = true)
     public List<TeamMember> getMyTeams(){
-        String keycloakId = SecurityUtils.getKeycloakId();
+        String keycloakId = SecurityUtils.getUserKeycloakId();
         User user = userRepository.findByKeycloakId(keycloakId)
                 .orElseThrow(()->new UserNotFoundException("ERROR_USER_NOT_FOUND"));
         return teamMemberRepository.findByUserAndRoleNot(user, Role.PENDING);

@@ -52,9 +52,9 @@ public class AccountingController {
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable int id) {
-            User user = accountingService.getUserById(id);
+    @GetMapping("/{keycloakId}")
+    public ResponseEntity<User> getUserByKeycloakId(@PathVariable String keycloakId) {
+            User user = accountingService.getUserByKeycloakId(keycloakId);
             return new ResponseEntity<>(user, HttpStatus.OK);
     }
 

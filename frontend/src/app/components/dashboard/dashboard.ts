@@ -8,6 +8,7 @@ import {TaskService} from '../../services/task.service';
 import {Task} from '../../models/task.model';
 import {Team} from '../../models/team.model';
 import {Observable} from 'rxjs';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
@@ -26,7 +27,8 @@ export class Dashboard implements OnInit{
   activeTab: string = 'inviti'
   newTeamName: string = '';
 
-  constructor(private teamService: TeamService,
+  constructor(private router: Router,
+              private teamService: TeamService,
               private teamMemberService: TeamMemberService,
               private cdr: ChangeDetectorRef,
               private userService: UserService,
@@ -67,5 +69,20 @@ export class Dashboard implements OnInit{
 
   }
 
+  acceptInvitation(teamId: number) {
+    this.teamMemberService.acceptPendingInvitations(teamId).subscribe(() => {
+      this.invitations = this.invitations.filter(inv => inv.team.id !== teamId);
+      this.loadTeams();
+    });
+  }
 
+  rejectInvitation(teamId: number) {
+    this.teamMemberService.rejectPendingInvitations(teamId).subscribe(() => {
+      this.invitations = this.invitations.filter(inv => inv.team.id !== teamId);
+    });
+  }
+
+  teamRedirect(teamId:number){
+    this.router.navigate(['/team', teamId]);
+  }
 }

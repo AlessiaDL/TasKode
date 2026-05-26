@@ -28,7 +28,7 @@ public class AccountingService {
 
     @Transactional
     public User syncUser() {
-        String keycloakId = SecurityUtils.getKeycloakId();
+        String keycloakId = SecurityUtils.getUserKeycloakId();
         String username = SecurityUtils.getUsername();
         String email = SecurityUtils.getEmail();
 
@@ -54,11 +54,8 @@ public class AccountingService {
     }
 
     @Transactional(readOnly = true)
-    public User getUserById(int id){
-        return userRepository.findById(id)
-            .orElseThrow(()->new UserNotFoundException(("ERROR_USER_NOT_FOUND")));}
-
-
-
-
+    public User getUserByKeycloakId(String keycloakId){
+        return userRepository.findByKeycloakId(keycloakId)
+            .orElseThrow(()->new UserNotFoundException("ERROR_USER_NOT_FOUND"));
+    }
 }

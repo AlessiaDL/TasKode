@@ -21,10 +21,12 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember,Integer> 
 
 
     Optional<TeamMember> findByUserUsernameAndTeam(String username,Team team);
+    Optional<TeamMember> findByUserKeycloakIdAndTeam(String keycloakId,Team team);
+    List<TeamMember> findByUserKeycloakIdAndRole(String keycloakId,Role role);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT tm FROM TeamMember tm WHERE tm.user.username = :username AND tm.team = :team")
-    Optional<TeamMember> findByUserUsernameAndTeamWithLock(
-            @Param("username") String username,
+    @Query("SELECT tm FROM TeamMember tm WHERE tm.user.keycloakId = :keycloakId AND tm.team = :team")
+    Optional<TeamMember> findByUserKeycloakIdAndTeamWithLock(
+            @Param("keycloakId") String keycloakId,
             @Param("team") Team team
     );
 

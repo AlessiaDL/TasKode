@@ -44,8 +44,8 @@ public class TaskService {
         task.setRepository(repository);
         isRepoActive(task);
 
-        String username= SecurityUtils.getUsername();
-        TeamMember assigner=teamMemberRepository.findByUserUsernameAndTeam(username,repository.getTeam())
+        String userId= SecurityUtils.getUserKeycloakId();
+        TeamMember assigner=teamMemberRepository.findByUserKeycloakIdAndTeam(userId,repository.getTeam())
                 .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
         task.setAssigner(assigner);
         taskRepository.save(task);
@@ -61,9 +61,9 @@ public class TaskService {
         publishTaskEvent(HistoryAction.TASK_ACCEPTED, task, "taskId=" + task.getId() + " " + task.getName());
 
         isRepoActive(task);
-        String username=SecurityUtils.getUsername();
+        String userId=SecurityUtils.getUserKeycloakId();
         Team team=task.getRepository().getTeam();
-        TeamMember assignedTo = teamMemberRepository.findByUserUsernameAndTeamWithLock(username,team)
+        TeamMember assignedTo = teamMemberRepository.findByUserKeycloakIdAndTeamWithLock(userId,team)
                 .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
 
         if(task.getStatus()==Status.CANCELLED) throw new TaskCancelledException("ERROR_CANCELLED_TASK");
@@ -85,9 +85,9 @@ public class TaskService {
         publishTaskEvent(HistoryAction.TASK_REVIEW_SENT, task, "taskId=" + task.getId() + " " + task.getName());
 
         isRepoActive(task);
-        Integer userId=SecurityUtils.getUserId();
+        String userId=SecurityUtils.getUserKeycloakId();
         if(task.getAssignedTo()==null) throw new TaskNotAssignedException("ERROR_NOT_ASSIGNED");
-        if(task.getAssignedTo().getUser().getId()!=userId) throw new UnauthorizedTaskAccessException("ERROR_NOT_AUTHORIZED");
+        if(!task.getAssignedTo().getUser().getKeycloakId().equals(userId)) throw new UnauthorizedTaskAccessException("ERROR_NOT_AUTHORIZED");
 
         task.setStatus(Status.REVIEW);
         taskRepository.save(task);
@@ -160,8 +160,8 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public List<Task> getActiveTasks() {
-        int userId = SecurityUtils.getUserId();
-        return taskRepository.findByAssignedToUserIdAndStatusIn(
+        String userId = SecurityUtils.getUserKeycloakId();
+        return taskRepository.findByAssignedToUserKeycloakIdAndStatusIn(
                 userId,
                 List.of(Status.IN_PROGRESS, Status.REVIEW)
         );

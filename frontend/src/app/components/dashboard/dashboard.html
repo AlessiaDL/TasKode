@@ -12,7 +12,7 @@
         <h4> Projects:{{ item.team.repositories.length}}</h4>
         <h4> Active tasks:{{ getActiveTasks(item) }}</h4>
         <p></p>
-        <button>Connettiti al sistema...</button>
+        <button (click)="teamRedirect(item.team.id)">Connettiti al sistema...</button>
       </div>
     </div>
   </div>
@@ -42,10 +42,19 @@
     <div class="window" role="tabpanel">
       <div class="window-body">
         <div *ngIf="activeTab === 'inviti'">
-          <div *ngIf="invitations.length===0"> sembra che nessuno ti voglia nel suo team :P</div>
-          <div *ngFor="let inv of invitations"> {{inv.team.name}}
-            <button class="b-accetta">ACCETTA</button>
-            <button class="b-rifiuta">RIFIUTA</button>
+          <div class="invitations-header">
+            <div *ngIf="invitations.length===0"> sembra che nessuno ti voglia nel suo team :P</div>
+            <div *ngIf="invitations.length===1"> un team vuole la tua presenza... beh non hai molta scelta</div>
+            <div *ngIf="invitations.length>1"> {{invitations.length}} team vogliono la tua presenza. Scegli saggiamente</div>
+          </div>
+          <div class="invitations">
+            <div *ngFor="let inv of invitations" class="invitation-item">
+              <span class="inv-prompt">$ invitation --from "{{inv.team.name}}"</span>
+              <span class="inv-prompt inv-sub">&gt; accept? [Y/n]</span>
+              <button class="b-accetta" (click)="acceptInvitation(inv.team.id)">ACCETTA</button>
+              <button class="b-rifiuta" (click)="rejectInvitation(inv.team.id)">RIFIUTA</button>
+              <span class="inv-separator">────────────────────────────</span>
+            </div>
           </div>
         </div>
         <div *ngIf="activeTab === 'nuovo-team'">

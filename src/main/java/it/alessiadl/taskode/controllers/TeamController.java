@@ -32,19 +32,19 @@ public class TeamController {
         return new ResponseEntity<>(team, HttpStatus.CREATED);
     }
 
-    @PostMapping("/{teamId}/members/{userId}")
+    @PostMapping("/{teamId}/members/{keycloakId}")
     @PreAuthorize("@teamSecurity.isOwner(#teamId)")
     public ResponseEntity<ResponseMessage> addMember(@PathVariable int teamId,
-                                       @PathVariable int userId) {
-            teamService.addMember(teamId,userId);
+                                       @PathVariable String keycloakId) {
+            teamService.addMember(teamId, keycloakId);
             return new ResponseEntity<>(new ResponseMessage("Membro invitato con successo!"),HttpStatus.OK);
     }
 
-    @DeleteMapping("/{teamId}/members/{userId}")
+    @DeleteMapping("/{teamId}/members/{keycloakId}")
     @PreAuthorize("@teamSecurity.isOwner(#teamId)")
     public ResponseEntity<ResponseMessage> removeMember(@PathVariable int teamId,
-                                          @PathVariable int userId){
-            teamService.removeMember(teamId,userId);
+                                          @PathVariable String keycloakId){
+            teamService.removeMember(teamId, keycloakId);
             return new ResponseEntity<>(new ResponseMessage("Membro rimosso"),HttpStatus.OK);
     }
 
@@ -74,14 +74,14 @@ public class TeamController {
 
     }
 
-    @PostMapping("/{teamId}/members/{userId}/role")
+    @PostMapping("/{teamId}/members/{keycloakId}/role")
     @PreAuthorize("@teamSecurity.isOwner(#teamId)")
     public ResponseEntity<ResponseMessage> changeMemberRole(
             @PathVariable int teamId,
-            @PathVariable int userId,
+            @PathVariable String keycloakId,
             @RequestParam Role role) {
 
-            teamService.changeMemberRole(teamId, userId, role);
+            teamService.changeMemberRole(teamId, keycloakId, role);
 
             return new ResponseEntity<>(new ResponseMessage("Ruolo aggiornato correttamente"), HttpStatus.OK);
     }

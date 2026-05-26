@@ -24,16 +24,7 @@ public class SecurityUtils {
         return jwt.getClaim("preferred_username");
     }
 
-    public static Integer getUserId() {
-        Jwt jwt = getJwtToken();
-        Object userId = jwt.getClaims().get("userId");
-        if (userId instanceof Long) {
-            return ((Long) userId).intValue();
-        }
-        return (Integer) userId;
-    }
-
-    public static String getKeycloakId() {
+    public static String getUserKeycloakId() {
         return getJwtToken().getSubject();
     }
 
