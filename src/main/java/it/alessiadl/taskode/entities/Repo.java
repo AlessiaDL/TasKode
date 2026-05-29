@@ -25,6 +25,9 @@ public class Repo {
     @Column(name="id",nullable=false)
     private int id;
 
+    @Column(name="name",nullable=false,length=100)
+    private String name;
+
     @URL
     @Column(name="url",nullable=false,length=255,unique = true)
     private String url;
@@ -34,9 +37,10 @@ public class Repo {
     private Team team;
 
     @OneToMany(mappedBy = "repository",cascade=CascadeType.PERSIST,orphanRemoval = false,fetch = FetchType.EAGER)
-    @JsonIgnoreProperties({"repo"})
+    @JsonIgnoreProperties({"repository"})
     private List<Task> tasks;
 
+    @Enumerated(EnumType.STRING)
     @Column(name="status",nullable=false,length=50)
     private RepoStatus status;
 }

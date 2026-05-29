@@ -63,7 +63,7 @@ public class TaskService {
         isRepoActive(task);
         String userId=SecurityUtils.getUserKeycloakId();
         Team team=task.getRepository().getTeam();
-        TeamMember assignedTo = teamMemberRepository.findByUserKeycloakIdAndTeamWithLock(userId,team)
+        TeamMember assignedTo = teamMemberRepository.findByUserKeycloakIdAndTeam(userId,team)
                 .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
 
         if(task.getStatus()==Status.CANCELLED) throw new TaskCancelledException("ERROR_CANCELLED_TASK");

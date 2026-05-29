@@ -8,4 +8,5 @@ export interface Repo {
   team: Team;
   tasks: Task[];
   status: RepoStatus;
+  name: string;
 }

@@ -56,9 +56,10 @@ public class TeamService {
     }
     @Transactional
     public void addMember(int teamId, String keycloakId) throws MemberAlreadyExistsException {
-        publishTeamEvent(HistoryAction.MEMBER_ADDED, teamId, "keycloakId=" + keycloakId);
+
         User user = userRepository.findByKeycloakId(keycloakId)
                 .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
+        publishTeamEvent(HistoryAction.MEMBER_ADDED, teamId, "keycloakId=" + keycloakId);
         Team team=teamRepository.getReferenceById(teamId);
         if(teamMemberRepository.existsByTeamAndUser(team,user))
             throw new MemberAlreadyExistsException("ERROR_MEMBER_ALREADY_IN_TEAM");
@@ -71,8 +72,12 @@ public class TeamService {
     @Transactional
     public void removeMember(int teamId, String keycloakId){
         publishTeamEvent(HistoryAction.MEMBER_REMOVED, teamId, "keycloakId=" + keycloakId);
-        TeamMember member=validateMember(teamId, keycloakId);
-        teamMemberRepository.delete(member);
+        TeamMember member = validateMember(teamId, keycloakId);
+        // problema di persistenza: se facessi remove da teamMember rimarrebbe nel contesto l'entità caricata all'interno di team. vedasi documentazione "orphan removal" a riguardo
+        Team team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
+        team.getMembers().remove(member);
+        teamRepository.save(team);
     }
 
     @Transactional
@@ -92,13 +97,14 @@ public class TeamService {
     }
 
     @Transactional
-    public void addRepository(int teamId, String repoURL){
+    public void addRepository(int teamId, String repoName, String repoURL){
         publishTeamEvent(HistoryAction.REPO_ADDED, teamId, repoURL);
         if (repoRepository.existsByUrl(repoURL)) {
             throw new RepoUrlAlreadyExistsException("ERROR_REPO_URL_ALREADY_EXISTS");
         }
         Repo repository=new Repo();
 
+        repository.setName(repoName);
         repository.setUrl(repoURL);
         Team team=teamRepository.getReferenceById(teamId);
         repository.setTeam(team);

@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import java.util.Optional;
 public interface TaskRepository extends JpaRepository<Task,Integer>, JpaSpecificationExecutor<Task> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Transactional //serve per teamsecurity
     Optional<Task> findById(int id);
 
     List<Task> findByAssignedToUserIdAndStatusIn(int userId, List<Status> statuses);

@@ -21,11 +21,11 @@ public class TeamSecurity {
     private TeamRepository teamRepository;
 
     public boolean canAcceptTask(int taskId) {
-        String username = SecurityUtils.getUsername();
+        String keycloakId = SecurityUtils.getUserKeycloakId();
         Optional<Task> taskOp = taskRepository.findById(taskId);
         if(!taskOp.isPresent()) return false;
         Task task=taskOp.get();
-        Optional<TeamMember> memberOp= teamMemberRepository.findByUserUsernameAndTeam(username, task.getRepository().getTeam());
+        Optional<TeamMember> memberOp= teamMemberRepository.findByUserKeycloakIdAndTeam(keycloakId, task.getRepository().getTeam());
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         if(member.getRole()==Role.PENDING) return false;
@@ -35,10 +35,10 @@ public class TeamSecurity {
     }
 
     public boolean isOwnerOrPM(int teamId) {
-        String username = SecurityUtils.getUsername();
+        String keycloakId = SecurityUtils.getUserKeycloakId();
         Optional<Team> teamOp = teamRepository.findById(teamId);
         if (teamOp.isEmpty()) return false;
-        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserKeycloakIdAndTeam(keycloakId,teamOp.get());
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
@@ -46,10 +46,10 @@ public class TeamSecurity {
     }
 
     public boolean isOwnerSeniorPM(int teamId) {
-        String username = SecurityUtils.getUsername();
+        String keycloakId = SecurityUtils.getUserKeycloakId();
         Optional<Team> teamOp = teamRepository.findById(teamId);
         if (teamOp.isEmpty()) return false;
-        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserKeycloakIdAndTeam(keycloakId,teamOp.get());
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
@@ -59,10 +59,10 @@ public class TeamSecurity {
 
 
     public boolean isOwner(int teamId) {
-        String username = SecurityUtils.getUsername();
+        String keycloakId = SecurityUtils.getUserKeycloakId();
         Optional<Team> teamOp = teamRepository.findById(teamId);
         if (teamOp.isEmpty()) return false;
-        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserKeycloakIdAndTeam(keycloakId,teamOp.get());
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
@@ -70,10 +70,10 @@ public class TeamSecurity {
     }
 
     public boolean isMember(int teamId) {
-        String username = SecurityUtils.getUsername();
+        String keycloakId = SecurityUtils.getUserKeycloakId();
         Optional<Team> teamOp = teamRepository.findById(teamId);
         if (teamOp.isEmpty()) return false;
-        Optional<TeamMember> memberOp=teamMemberRepository.findByUserUsernameAndTeam(username,teamOp.get());
+        Optional<TeamMember> memberOp=teamMemberRepository.findByUserKeycloakIdAndTeam(keycloakId,teamOp.get());
         return memberOp.isPresent() && memberOp.get().getRole()!=Role.PENDING;
     }
 }

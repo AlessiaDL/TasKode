@@ -29,5 +29,6 @@ public class Team {
     private List<TeamMember> members;
 
     @OneToMany(mappedBy="team",cascade=CascadeType.ALL,orphanRemoval=true,fetch = FetchType.EAGER)
+    @JsonIgnoreProperties({"team"})
     private List<Repo> repositories;
 }

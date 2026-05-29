@@ -51,8 +51,9 @@ public class TeamController {
     @PostMapping("/{teamId}/repositories")
     @PreAuthorize("@teamSecurity.isOwnerOrPM(#teamId)") //DA RIVEDERE -> divisione delle responsabilità non rispettata
     public ResponseEntity<ResponseMessage> addRepository(@PathVariable int teamId,
+                                           @RequestParam String repoName,
                                            @RequestParam String repoURL){
-            teamService.addRepository(teamId,repoURL);
+            teamService.addRepository(teamId, repoName, repoURL);
             return new ResponseEntity<>(new ResponseMessage("Repository aggiunta"),HttpStatus.CREATED);
 
     }

@@ -27,6 +27,7 @@ export class Dashboard implements OnInit{
   activeTab: string = 'inviti'
   newTeamName: string = '';
 
+
   constructor(private router: Router,
               private teamService: TeamService,
               private teamMemberService: TeamMemberService,
@@ -42,8 +43,14 @@ export class Dashboard implements OnInit{
 
     this.userService.syncMe().subscribe(() => {
       this.loadTeams();
-      this.teamMemberService.getPendingInvitations().subscribe(data => this.invitations = data);
-      this.userService.getActiveTasks().subscribe(data => this.userActiveTasks = data);
+      this.teamMemberService.getPendingInvitations().subscribe(data => {
+        this.invitations = data;
+        this.cdr.detectChanges();
+      });
+      this.userService.getActiveTasks().subscribe(data => {
+        this.userActiveTasks = data;
+        this.cdr.detectChanges();
+      });
     });
   }
 
@@ -51,13 +58,17 @@ export class Dashboard implements OnInit{
     this.teamService.getMyTeams().subscribe(data => {
       this.teamMembers = data;
       this.username = data[0].user.username;
+      this.cdr.detectChanges();
       data.forEach(m =>
-        this.taskService.getActiveTasksByTeam(m.team.id).subscribe(tasks =>
-          this.activeTasksCount[m.team.id] = tasks.length
-        )
+        this.taskService.getActiveTasksByTeam(m.team.id).subscribe(tasks => {
+          this.activeTasksCount[m.team.id] = tasks.length;
+          this.cdr.detectChanges();
+        })
       );
     });
   }
+
+
 
   getActiveTasks(item: TeamMember): number {
     return this.activeTasksCount[item.team.id] ?? 0;
@@ -73,12 +84,14 @@ export class Dashboard implements OnInit{
     this.teamMemberService.acceptPendingInvitations(teamId).subscribe(() => {
       this.invitations = this.invitations.filter(inv => inv.team.id !== teamId);
       this.loadTeams();
+      this.cdr.detectChanges();
     });
   }
 
   rejectInvitation(teamId: number) {
     this.teamMemberService.rejectPendingInvitations(teamId).subscribe(() => {
       this.invitations = this.invitations.filter(inv => inv.team.id !== teamId);
+      this.cdr.detectChanges();
     });
   }
 

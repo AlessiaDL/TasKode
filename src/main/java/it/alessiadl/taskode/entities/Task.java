@@ -1,5 +1,6 @@
 package it.alessiadl.taskode.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.alessiadl.taskode.entities.enumerations.*;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
@@ -57,10 +58,12 @@ public class Task {
 
     @ManyToOne
     @JoinColumn(name="assignerID",nullable=false)
+    @JsonIgnoreProperties({"team"})
     private TeamMember assigner;
 
     @ManyToOne
     @JoinColumn(name="assignedToID",nullable=true)
+    @JsonIgnoreProperties({"team"})
     private TeamMember assignedTo;
 
     @PrePersist

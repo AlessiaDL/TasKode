@@ -5,8 +5,11 @@ import { User } from '../models/user.model';
 import {Repo} from '../models/repo.model';
 import {Role} from '../models/enumerations/role.enum';
 import {TeamMember} from '../models/team-member.model';
+import {Team} from '../models/team.model';
 
-@Injectable({providedIn: 'root'})
+@Injectable({
+  providedIn: 'root'
+})
 export class TeamService{
   private baseUrl='http://localhost:8081/teams';
 
@@ -16,20 +19,20 @@ export class TeamService{
     return this.http.post(`${this.baseUrl}?name=${name}`, {});
   }
 
-  addMember(userId: number,teamId: number): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${teamId}/members/${userId}`, {});
+  addMember(keycloakId: string, teamId: number): Observable<any> {
+    return this.http.post(`${this.baseUrl}/${teamId}/members/${keycloakId}`, {});
   }
 
-  removeMember(userId: number,teamId: number): Observable<any> {
-    return this.http.delete(`${this.baseUrl}/${teamId}/members/${userId}`, {});
+  removeMember(keycloakId: string, teamId: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/${teamId}/members/${keycloakId}`, {});
   }
 
-  changeMemberRole(teamId: number, userId: number, role: Role): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${teamId}/members/${userId}/role?role=${role}`, {});
+  changeMemberRole(teamId: number, keycloakId: string, role: Role): Observable<any> {
+    return this.http.post(`${this.baseUrl}/${teamId}/members/${keycloakId}/role?role=${role}`, {});
   }
 
-  addRepository(teamId: number, repoURL: string): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${teamId}/repositories?repoURL=${repoURL}`, {});
+  addRepository(teamId: number, repoName: string, repoURL: string): Observable<any> {
+    return this.http.post(`${this.baseUrl}/${teamId}/repositories?repoName=${repoName}&repoURL=${repoURL}`, {});
   }
 
   cancelRepository(teamId: number, repoId: number): Observable<any> {
@@ -38,6 +41,10 @@ export class TeamService{
 
   getRepositories(teamId: number): Observable<Repo[]> {
     return this.http.get<Repo[]>(`${this.baseUrl}/${teamId}/repositories`);
+  }
+
+  getTeamById(teamId: number): Observable<Team> {
+    return this.http.get<Team>(`${this.baseUrl}/${teamId}`);
   }
 
   getMyTeams(): Observable<TeamMember[]> {

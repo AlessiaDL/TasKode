@@ -9,6 +9,7 @@ import it.alessiadl.taskode.repositories.TeamRepository;
 import it.alessiadl.taskode.support.HistoryEvent;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
 import it.alessiadl.taskode.support.exceptions.InvitationNotFoundException;
+import it.alessiadl.taskode.support.exceptions.TeamNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -29,10 +30,11 @@ public class TeamMemberService {
     public void rejectPendingInvitation(int teamId){
         publishTeamMemberEvent(HistoryAction.INVITATION_REJECTED,teamId);
         String userId= SecurityUtils.getUserKeycloakId();
-        Team team=teamRepository.getReferenceById(teamId);
-        TeamMember invitations=teamMemberRepository.findByUserKeycloakIdAndTeam(userId,team)
-                .orElseThrow(()->new InvitationNotFoundException("ERROR_INVITATION_NOT_FOUND"));
-        teamMemberRepository.delete(invitations);
+        // problema di persistenza: se facessi remove da teamMember rimarrebbe nel contesto l'entità caricata all'interno di team. vedasi documentazione "orphan removal" a riguardo
+        Team team=teamRepository.findById(teamId)
+                .orElseThrow(()->new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
+        team.getMembers().removeIf(m -> m.getUser().getKeycloakId().equals(userId));
+        teamRepository.save(team);
     }
 
     @Transactional
