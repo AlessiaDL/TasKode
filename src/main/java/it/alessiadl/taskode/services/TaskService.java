@@ -41,6 +41,8 @@ public class TaskService {
         Repo repository=repoRepository.findById(repoId)
                 .orElseThrow(()->new RepoNotFoundException("ERROR_REPOSITORY_NOT_FOUND"));
 
+        if(task.getName().isEmpty()) throw new IllegalArgumentException("ERROR_INVALID_TASK_NAME");
+
         task.setRepository(repository);
         isRepoActive(task);
 
@@ -67,6 +69,7 @@ public class TaskService {
                 .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
 
         if(task.getStatus()==Status.CANCELLED) throw new TaskCancelledException("ERROR_CANCELLED_TASK");
+        if(task.getStatus()==Status.COMPLETED) throw new TaskCompletedException("ERROR_TASK_ALREADY_COMPLETED");
         if(task.getAssignedTo()!=null) throw new TaskAlreadyAssignedException("ERROR_ALREADY_ASSIGNED");
 
 
@@ -86,6 +89,8 @@ public class TaskService {
 
         isRepoActive(task);
         String userId=SecurityUtils.getUserKeycloakId();
+        if(task.getStatus()==Status.CANCELLED) throw new TaskCancelledException("ERROR_CANCELLED_TASK");
+        if(task.getStatus()==Status.COMPLETED) throw new TaskCompletedException("ERROR_TASK_ALREADY_COMPLETED");
         if(task.getAssignedTo()==null) throw new TaskNotAssignedException("ERROR_NOT_ASSIGNED");
         if(!task.getAssignedTo().getUser().getKeycloakId().equals(userId)) throw new UnauthorizedTaskAccessException("ERROR_NOT_AUTHORIZED");
 
@@ -126,6 +131,8 @@ public class TaskService {
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new TaskNotFoundException("ERROR_TASK_NOT_FOUND"));
         publishTaskEvent(HistoryAction.TASK_CANCELLED, task, "taskId=" + task.getId() + " " + task.getName());
+        if(task.getStatus()==Status.CANCELLED) throw new TaskCancelledException("ERROR_TASK_ALREADY_CANCELLED");
+        if(task.getStatus()==Status.COMPLETED) throw new TaskCompletedException("ERROR_TASK_ALREADY_COMPLETED");
         isRepoActive(task);
         task.setStatus(Status.CANCELLED);
         taskRepository.save(task);
@@ -179,9 +186,10 @@ public class TaskService {
 
     //Filtri personalizzati. Usa specifications
     @Transactional(readOnly = true)
-    public Page<Task> filterTasks(Repo repo,Status status, Priority priority, Difficulty difficulty, LocalDateTime from, LocalDateTime to, int expiringDays, Pageable pageable) {
+    public Page<Task> filterTasks(Repo repo, String name, Status status, Priority priority, Difficulty difficulty, LocalDateTime from, LocalDateTime to, Integer expiringDays, Pageable pageable) {
         Specification<Task> spec = Specification
                 .where(TaskSpecifications.hasRepo(repo))
+                .and(TaskSpecifications.hasName(name))
                 .and(TaskSpecifications.hasStatus(status))
                 .and(TaskSpecifications.hasPriority(priority))
                 .and(TaskSpecifications.hasDifficulty(difficulty))

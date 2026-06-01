@@ -2,9 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Task } from '../models/task.model';
-import { Status } from '../models/enumerations/status.enum';
-import { Priority } from '../models/enumerations/priority.enum';
-import { Difficulty } from '../models/enumerations/difficulty.enum';
 
 @Injectable({
   providedIn: 'root'
@@ -49,14 +46,16 @@ export class TaskService {
 
   filterTasks(teamId: number, repoId: number,
               page: number = 0, size: number = 20,
-              status?: Status, priority?: Priority, difficulty?: Difficulty,
-              from?: string, to?: string, expiringDays?: number): Observable<any> {
+              status?: string, priority?: string, difficulty?: string,
+              from?: string, to?: string, expiringDays?: number,
+              name?: string): Observable<any> {
 
     let params = new HttpParams();
     params = params.set('repo', repoId);
     params = params.set('page', page);
     params = params.set('size', size);
 
+    if (name) params = params.set('name', name);
     if (status) params = params.set('status', status);
     if (priority) params = params.set('priority', priority);
     if (difficulty) params = params.set('difficulty', difficulty);

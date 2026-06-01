@@ -1,0 +1,53 @@
+@import url(https://fonts.googleapis.com/css?family=VT323);
+@import 'ngx-toastr/toastr';
+
+@font-face {
+  font-family: 'W95FA';
+  src: url('/fonts/W95FA.otf') format('opentype');
+}
+
+.toast-container .ngx-toastr {
+  background: #c0c0c0;
+  background-image: none !important;
+  border: 2px solid;
+  border-color: #ffffff #5a5a5a #5a5a5a #ffffff;
+  outline: 1px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  border-radius: 0;
+  padding: 4px;
+  width: clamp(200px, 20vw, 340px);
+  font-family: 'W95FA', monospace;
+  color: #1a0a1a;
+}
+
+.toast-container .ngx-toastr:hover {
+  box-shadow: 2px 2px 0 #000;
+}
+
+.toast-title {
+  background: linear-gradient(to right, #8b3a6b, #4a1c4a);
+  color: #E8E6E1;
+  padding: 2px 6px;
+  margin-bottom: 4px;
+}
+
+.toast-message {
+  padding: 4px 6px;
+  font-size: 0.85rem;
+}
+
+.toast-error   .toast-title { background: linear-gradient(to right, #8b1a1a, #4a0a0a); }
+.toast-success .toast-title { background: linear-gradient(to right, #1a6b3a, #0a3a1c); }
+.toast-warning .toast-title { background: linear-gradient(to right, #8b5a1a, #4a2a0a); }
+
+html, body {
+  background: linear-gradient(135deg, #0d0a0d 0%, #1a0a1a 100%);
+  background-attachment: fixed;
+  color: #E8E6E1;
+  font-size: 1.4em;
+  font-family: 'W95FA', monospace;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}

@@ -97,6 +97,7 @@ public class TaskController {
     public ResponseEntity<Page<Task>> filterTasks(
             @PathVariable int teamId,
             @RequestParam(required=true) Repo repo,
+            @RequestParam(required = false) String name,
             @RequestParam(required = false) Status status,
             @RequestParam(required = false) Priority priority,
             @RequestParam(required = false) Difficulty difficulty,
@@ -105,7 +106,7 @@ public class TaskController {
             @RequestParam(required=false) Integer expiringDays,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue="20") int size){
-        Page<Task> tasks = taskService.filterTasks(repo,status, priority, difficulty, from, to,expiringDays, PageRequest.of(page,size));
+        Page<Task> tasks = taskService.filterTasks(repo, name, status, priority, difficulty, from, to, expiringDays, PageRequest.of(page,size));
         return new ResponseEntity<>(tasks, HttpStatus.OK);
     }
 

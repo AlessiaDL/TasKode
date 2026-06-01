@@ -1,6 +1,6 @@
 import { HistoryAction } from './enumerations/history-action.enum';
 
-export interface History {
+export interface HistoryLog {
   id: number;
   username: string;
   action: HistoryAction;

@@ -11,6 +11,14 @@ import org.springframework.data.jpa.domain.Specification;
 import java.time.LocalDateTime;
 
 public class TaskSpecifications {
+    public static Specification<Task> hasName(String name) {
+        return (root, query, criteriabuilder) -> {
+            if (name != null && !name.isBlank())
+                return criteriabuilder.like(criteriabuilder.lower(root.get("name")), "%" + name.toLowerCase() + "%");
+            return null;
+        };
+    }
+
     public static Specification<Task> hasStatus(Status status) {
         return (root, query, criteriabuilder) -> {
             if (status != null)
@@ -38,7 +46,7 @@ public class TaskSpecifications {
     public static Specification<Task> hasRepo(Repo repo){
         return (root, query, criteriabuilder) -> {
             if (repo!= null)
-                return criteriabuilder.equal(root.get("repo"), repo);
+                return criteriabuilder.equal(root.get("repository"), repo);
             return null;
         };
     }
@@ -59,11 +67,11 @@ public class TaskSpecifications {
         };
     }
 
-    public static Specification<Task> expiringInDays(int days){
+    public static Specification<Task> expiringInDays(Integer days){
         return(root, query, criteriabuilder) -> {
+            if(days == null) return null;
             LocalDateTime now = LocalDateTime.now();
             LocalDateTime then = now.plusDays(days);
-
             return criteriabuilder.between(root.get("dueDate"),now,then);
         };
     }

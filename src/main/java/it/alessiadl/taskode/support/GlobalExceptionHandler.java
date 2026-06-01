@@ -46,7 +46,8 @@ public class GlobalExceptionHandler {
             RepoCancelledException.class,
             RepoUrlAlreadyExistsException.class,
             TaskAlreadyAssignedException.class,
-            TaskCancelledException.class})
+            TaskCancelledException.class,
+            TaskCompletedException.class})
     public ResponseEntity<ResponseMessage> handleConflict(RuntimeException e) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
