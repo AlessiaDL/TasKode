@@ -1,0 +1,90 @@
+.filter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.5vw;
+  align-items: start;
+}
+
+.filter-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vh;
+}
+
+.filter-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5vw;
+}
+
+.filter-field .form-label {
+  min-width: 5vw;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.filter-row .search-query {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 0;
+}
+
+.filter-field .search-query {
+  flex: 1;
+}
+
+.filter-select {
+  width: 100%;
+  box-sizing: border-box;
+  height: fit-content;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 0.5vw;
+}
+
+.filter-btn {
+  width: auto;
+  height: auto;
+  font-size: clamp(8px, 0.9vh, 10px);
+  padding: 0.1vh 0.4vw;
+  white-space: nowrap;
+}
+
+.search-query {
+  width: 40%;
+  height: 4vh;
+  box-sizing: border-box;
+  padding: 0.5vh 0.6vw;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(11px, 1.3vw, 16px);
+  border: 2px solid;
+  border-color: #5a5a5a #ffffff #ffffff #5a5a5a;
+  background: #ffffff;
+  color: #1a0a1a;
+  margin-bottom: 1vh;
+  outline: none;
+}
+
+.role-select {
+  display: inline-block;
+  cursor: pointer;
+  font-size: clamp(11px, 2vh, 18px);
+  color: #000000;
+  padding: 0.6vh 1.8em 0.6vh 0.4vw;
+  height: 4vh;
+}
+
+.role-select:focus {
+  background-color: #d0c8d0;
+}
+
+.form-label {
+  font-family: 'W95FA', monospace;
+  font-size: clamp(10px, 1.4vh, 14px);
+  color: #5a5a5a;
+  min-width: 6vw;
+  flex-shrink: 0;
+}
+

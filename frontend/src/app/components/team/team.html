@@ -13,7 +13,7 @@
   <!-- icona history del team -->
   <div class="icon" (click)="activeSection = 'history';loadTeamHistory()">
     <img src="icons/w95_25.ico">
-    <span>History</span>
+    <span>Storia</span>
   </div>
 
   <!-- un'icona per repository del team  -->
@@ -30,19 +30,12 @@
 
     <!-- ==================== FINESTRA: LISTA MEMBRI ==================== -->
 
-    <div *ngIf="activeSection === 'membri'" class="win-window">
-      <div class="win-titlebar">
-        <span class="win-title">Membri — {{team?.name}}</span>
-        <div class="win-controls">
-          <button class="win-btn" (click)="activeSection = 'tasks'">✕</button>
-        </div>
-      </div>
-
-      <div class="nav-bar">
-        <span class="path">{{team?.name}} > members</span>
-      </div>
-
-      <div class="win-body">
+    <app-window *ngIf="activeSection === 'membri'"
+      title="Membri - {{team?.name}}"
+        path="{{team?.name}}> membri"
+        [leftArrowEnabled]="false"
+        [rightArrowEnabled]="false"
+        (close)="activeSection=''">
 
         <!-- riga per ogni membro -->
         <div *ngFor="let member of team?.members" class="members-row">
@@ -69,335 +62,126 @@
           <button class="win-btn add-member-btn" (click)="showAddMemberPopup=true">+ Aggiungi membro</button>
         </div>
 
-      </div>
-    </div>
+    </app-window>
+
+
+
 
     <!-- ==================== FINESTRA: LISTA TASK DEL REPOSITORY ==================== -->
 
-    <div *ngIf="activeSection === 'repo'" && selectedRepo class="win-window">
-      <div class="win-titlebar">
-        <span class="win-title"> {{selectedRepo?.name}}</span>
-        <div class="win-controls">
-          <button class="win-btn" (click)="activeSection = 'tasks'">✕</button>
-        </div>
-      </div>
+    <app-window *ngIf="activeSection === 'repo' && selectedRepo"
+      [title]="selectedRepo!.name"
+      [path]="team?.name + ' > ' + selectedRepo!.name"
+      [leftArrowEnabled]="false"
+      [rightArrowEnabled]="!!selectedTask"
+      (close)="activeSection = ''"
+      (rightClick)="activeSection = 'task'">
 
-      <div class="nav-bar">
-        <!--freccia destra: -->
-        <div class="rightarrow" [class.disabled]="!selectedTask" (click)="selectedTask && (activeSection = 'task')">-></div>
-        <span class="path">{{team?.name}} > {{selectedRepo?.name}}</span>
-        <!-- bottone nuovo task-->
-        <button *ngIf="userRole === 'OWNER' || userRole === 'DEV_SENIOR' || userRole === 'PROJECT_MANAGER'"
-                class="win-btn new-task-btn" (click)="showCreateTaskPopup = true">+ Nuovo task</button>
-      </div>
+      <button *ngIf="userRole === 'OWNER' || userRole === 'DEV_SENIOR' || userRole === 'PROJECT_MANAGER'"
+              slot="nav" class="win-btn new-task-btn" (click)="showCreateTaskPopup = true">+ Nuovo task</button>
+      <button slot="nav" class="win-btn new-task-btn" (click)="activeSection='repoHistory'; loadRepoHistory()">
+        <img src="icons/w98_time_and_date.ico"/>
+      </button>
 
-      <div class="win-body">
+      <app-window-repo
+        [repo]="selectedRepo!"
+        [teamId]="team!.id"
+        [userUsername]="userUsername"
+        (taskSelected)="selectTask($event)"
+        (results)="displayFilterResults($event)">
+      </app-window-repo>
 
-        <!-- filtri di ricerca -->
-        <div class="task-section-label filter-section-label" (click)="showFilters = !showFilters">
-          <span>{{ showFilters ? 'v' : '>' }}</span> Filtri
-        </div>
-        <div class="filter-panel" *ngIf="showFilters">
-          <div class="filter-row">
-
-            <!-- colonna sinistra -->
-            <div class="filter-col">
-              <input class="search-query" type="text" [(ngModel)]="searchTask.name" name="name" placeholder="Cerca per nome..."/>
-              <div class="filter-field">
-                <label class="form-label">Dal</label>
-                <input class="search-query" type="date" [(ngModel)]="searchTask.from" name="from"/>
-              </div>
-              <div class="filter-field">
-                <label class="form-label">Al</label>
-                <input class="search-query" type="date" [(ngModel)]="searchTask.to" name="to"/>
-              </div>
-              <div class="filter-field">
-                <label class="form-label">Scadenza</label>
-                <input class="search-query" type="number" [(ngModel)]="searchTask.expiringDays" name="expiringDays" placeholder="Fra quanti giorni scade?"/>
-              </div>
-            </div>
-
-            <!-- colonna destra-->
-            <div class="filter-col">
-              <select class="role-select filter-select" name="filterStatus" [(ngModel)]="searchTask.status">
-                <option value="">Tutti gli stati</option>
-                <option value="TO_DO">TO DO</option>
-                <option value="IN_PROGRESS">IN PROGRESS</option>
-                <option value="REVIEW">REVIEW</option>
-                <option value="COMPLETED">COMPLETED</option>
-                <option value="CANCELLED">CANCELLED</option>
-              </select>
-              <select class="role-select filter-select" name="filterPriority" [(ngModel)]="searchTask.priority">
-                <option value="">Tutte le priorità</option>
-                <option value="LOW">LOW</option>
-                <option value="MEDIUM">MEDIUM</option>
-                <option value="HIGH">HIGH</option>
-              </select>
-              <select class="role-select filter-select" name="filterDifficulty" [(ngModel)]="searchTask.difficulty">
-                <option value="">Tutte le difficoltà</option>
-                <option value="EASY">EASY</option>
-                <option value="MEDIUM">MEDIUM</option>
-                <option value="HARD">HARD</option>
-              </select>
-              <div class="filter-actions">
-                <button class="win-btn filter-btn" (click)="filterTasks()">Filtra</button>
-                <button class="win-btn filter-btn">Reset</button>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- sezione 1: i miei task -->
-        <div class="task-section-label" (click)="showMyTasks = !showMyTasks">
-          <span>{{ showMyTasks ? 'v' : '>' }}</span> I miei task
-        </div>
-        <div class="task-grid" *ngIf="showMyTasks">
-          <ng-container *ngFor="let task of selectedRepo?.tasks">
-            <div *ngIf="task.assignedTo?.user?.username === userUsername && !(task.status==='COMPLETED') && !(task.status==='CANCELLED')" class="task-window" (click)="selectTask(task)">
-              <div class="task-header" [ngClass]="'difficulty-'+task.difficulty">
-                <span class="task-name">{{task.name}}</span>
-              </div>
-              <span class="task-duedate">completare entro: {{task.dueDate}}</span>
-              <span class="task-desc">{{task.description}}</span>
-              <span class="task-status" [ngClass]="'status-' + task.status">{{task.status}}</span>
-              <span *ngIf="task.status==='IN_PROGRESS' || task.status==='REVIEW'" class="assigned-to">assegnato a: {{task?.assignedTo?.user?.username}}</span>
-            </div>
-          </ng-container>
-        </div>
-
-        <!-- sezione 2: tutti i task attivi  -->
-        <div class="task-section-label" (click)="showAllTasks = !showAllTasks">
-          <span>{{ showAllTasks ? 'v' : '>' }}</span> Tutti i task
-        </div>
-        <div class="task-grid" *ngIf="showAllTasks">
-          <ng-container *ngFor="let task of selectedRepo?.tasks">
-            <div *ngIf="task.status !== 'COMPLETED' && task.status !== 'CANCELLED'" class="task-window" (click)="selectTask(task)">
-              <div class="task-header" [ngClass]="'difficulty-'+task.difficulty">
-                <span class="task-name">{{task.name}}</span>
-              </div>
-              <span class="task-duedate">completare entro: {{task.dueDate}}</span>
-              <span class="task-desc">{{task.description}}</span>
-              <span class="task-status" [ngClass]="'status-' + task.status">{{task.status}}</span>
-              <span *ngIf="task.status==='IN_PROGRESS' || task.status==='REVIEW'" class="assigned-to">assegnato a: {{task?.assignedTo?.user?.username}}</span>
-            </div>
-          </ng-container>
-        </div>
-
-        <!-- sezione 3: task completati o cancellati -->
-        <div class="task-section-label" (click)="showDoneTasks = !showDoneTasks">
-          <span>{{ showDoneTasks ? 'v' : '>' }}</span> Completati e cancellati
-        </div>
-        <div class="task-grid" *ngIf="showDoneTasks">
-          <ng-container *ngFor="let task of selectedRepo?.tasks">
-            <div *ngIf="task.status === 'COMPLETED' || task.status === 'CANCELLED'" class="task-window" (click)="selectTask(task)">
-              <div class="task-header" [ngClass]="'difficulty-'+task.difficulty">
-                <span class="task-name">{{task.name}}</span>
-              </div>
-              <span class="task-duedate">completare entro: {{task.dueDate}}</span>
-              <span class="task-desc">{{task.description}}</span>
-              <span class="task-status" [ngClass]="'status-' + task.status">{{task.status}}</span>
-              <span class="assigned-to">assegnato a: {{task?.assignedTo?.user?.username || '—'}}</span>
-            </div>
-          </ng-container>
-        </div>
-
-      </div>
-    </div>
+    </app-window>
 
     <!-- ==================== FINESTRA: DETTAGLIO TASK ==================== -->
 
-    <div *ngIf="activeSection==='task' && selectedTask" class="win-window">
+    <app-window *ngIf="activeSection==='task' && selectedTask"
+      [title]="selectedTask!.name"
+      [path]="team?.name + ' > ' + selectedRepo?.name + ' > ' + selectedTask!.name"
+      [leftArrowEnabled]="true"
+      [rightArrowEnabled]="false"
+      [titlebarClass]="'difficulty-' + selectedTask!.difficulty"
+      (close)="activeSection = 'repo'"
+      (leftClick)="activeSection = 'repo'">
 
-      <!-- titlebar-->
-      <div class="win-titlebar" [ngClass]="'difficulty-' + selectedTask!.difficulty">
-        <span class="win-title">{{selectedTask!.name}}</span>
-        <div class="win-controls">
-          <button class="win-btn" (click)="activeSection = 'repo'">✕</button>
-        </div>
-      </div>
+      <app-window-task-details
+        [selectedTask]="selectedTask!"
+        [teamId]="team!.id"
+        [userRole]="userRole"
+        [userUsername]="userUsername"
+        [repoUrl]="selectedRepo?.url"
+        (reload)="loadTeam(true)">
+      </app-window-task-details>
 
-      <div class="nav-bar">
-        <!--freccia sinistra: torna alla lista task  -->
-        <div class="leftarrow" (click)="activeSection='repo'"><-</div>
-        <span class="path">{{team?.name}} > {{selectedRepo?.name}} > {{selectedTask!.name}}</span>
-      </div>
-
-      <div class="win-body task-detail">
-
-        <div class="task-detail-title">{{selectedTask!.name}}</div>
-
-        <!-- grid con 3 pannelli -->
-        <div class="detail-grid">
-
-          <!-- pannello 1: informazioni generali del task -->
-          <div class="detail-panel panel-generale">
-            <div class="detail-panel-title">Generale</div>
-            <div class="detail-row">
-              <span class="detail-label">Stato</span>
-              <span class="detail-badge" [ngClass]="'status-badge-' + selectedTask!.status">{{selectedTask!.status}}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Creato il</span>
-              <span class="detail-value">{{selectedTask!.createdAt | date:'dd/MM/yyyy HH:mm'}}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Scadenza</span>
-              <span class="detail-value">{{selectedTask!.dueDate || '—'}}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Assegnato da</span>
-              <span class="detail-value">{{selectedTask!.assigner.user.username}}</span>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Assegnato a</span>
-              <span class="detail-value">{{selectedTask!.assignedTo?.user?.username || '—'}}</span>
-            </div>
-          </div>
-
-          <!-- pannello 2: priorità e difficoltà  -->
-          <div class="detail-panel panel-valutazione">
-            <div class="detail-panel-title">Valutazione</div>
-            <div class="detail-row">
-              <span class="detail-label">Priorità</span>
-              <span class="detail-badge" [ngClass]="'priority-badge-' + selectedTask!.priority">
-                {{priorityLabel(selectedTask!.priority)}}
-              </span>
-            </div>
-            <!-- barra priorità -->
-            <div class="detail-row priority-bar-row">
-              <div class="level-bar">
-                <div class="level-block" [class.filled]="true" [ngClass]="'bar-' + selectedTask!.priority"></div>
-                <div class="level-block" [class.filled]="selectedTask!.priority === 'MEDIUM' || selectedTask!.priority === 'HIGH'" [ngClass]="'bar-' + selectedTask!.priority"></div>
-                <div class="level-block" [class.filled]="selectedTask!.priority === 'HIGH'" [ngClass]="'bar-' + selectedTask!.priority"></div>
-              </div>
-            </div>
-            <div class="detail-row">
-              <span class="detail-label">Difficoltà</span>
-              <span class="detail-badge" [ngClass]="'difficulty-badge-' + selectedTask!.difficulty">
-                {{difficultyLabel(selectedTask!.difficulty)}}
-              </span>
-            </div>
-            <!-- barra difficoltà -->
-            <div class="detail-row priority-bar-row">
-              <div class="level-bar">
-                <div class="level-block" [class.filled]="true" [ngClass]="'bar-diff-' + selectedTask!.difficulty"></div>
-                <div class="level-block" [class.filled]="selectedTask!.difficulty === 'MEDIUM' || selectedTask!.difficulty === 'HARD'" [ngClass]="'bar-diff-' + selectedTask!.difficulty"></div>
-                <div class="level-block" [class.filled]="selectedTask!.difficulty === 'HARD'" [ngClass]="'bar-diff-' + selectedTask!.difficulty"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- branch  -->
-          <div class="detail-panel panel-branch">
-            <div class="detail-panel-title">Branch</div>
-            <div class="branch-panel-body">
-              <div class="branch-name-row">
-                <span class="detail-label">Nome branch</span>
-                <span class="branch-name-value">{{selectedTask!.branchName || '—'}}</span>
-              </div>
-              <!-- link al branch -->
-              <div class="branch-link-row" *ngIf="selectedTask!.branchName && selectedRepo?.url">
-                <span class="detail-label">Link</span>
-                <a class="branch-url"
-                   [href]="selectedRepo!.url + '/tree/' + selectedTask!.branchName"
-                   target="_blank">
-                  {{selectedRepo!.url}}/tree/{{selectedTask!.branchName}}
-                </a>
-              </div>
-              <span *ngIf="!selectedTask!.branchName" class="branch-empty">Nessun branch associato a questo task</span>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- descrizione del task -->
-        <div class="detail-desc">
-          <div class="detail-panel-title">Descrizione</div>
-          <p class="detail-desc-text">{{selectedTask!.description || '—'}}</p>
-        </div>
-
-        <!-- azioni disponibili sul task  -->
-        <div class="task-actions">
-
-          <!-- Accetta task -->
-          <div class="accept-button" [class.disabled]="selectedTask.assignedTo || selectedTask.status==='CANCELLED'" (click)="acceptTask()">
-            <img src="icons/w95_29.ico">
-            <span>Accetta</span>
-          </div>
-
-          <!-- manda in review -->
-          <div class="accept-button"
-               *ngIf="selectedTask.assignedTo?.user?.username === userUsername && selectedTask.status === 'IN_PROGRESS'"
-               (click)="sendToReview()">
-            <img src="icons/w98_address_book_pad_users.ico">
-            <span>Manda in review</span>
-          </div>
-
-          <!-- accetta o rifiuta review -->
-          <ng-container *ngIf="selectedTask.status === 'REVIEW' && (userRole === 'OWNER' || userRole === 'DEV_SENIOR' || userRole === 'PROJECT_MANAGER')">
-            <div class="accept-button" (click)="approveReview()">
-              <img src="icons/w98_check.ico">
-              <span>Accetta review</span>
-            </div>
-            <div class="accept-button" (click)="rejectReview()">
-              <img src="icons/w98_media_player_stream_no.ico">
-              <span>Rifiuta review</span>
-            </div>
-          </ng-container>
-
-          <!-- cancella task -->
-          <ng-container *ngIf="userRole === 'OWNER' || userRole === 'PROJECT_MANAGER'">
-            <div class="accept-button" [class.disabled]="selectedTask.status==='CANCELLED' || selectedTask.status==='COMPLETED'" (click)="cancelTask()">
-              <img src="icons/w95_33.ico">
-              <span>Cancella task</span>
-            </div>
-          </ng-container>
-
-        </div>
-
-      </div>
-    </div>
+    </app-window>
 
     <!-- ===================FINESTRA: RISULTATI DI RICERCA DEI TASK ================ -->
-    <div *ngIf="activeSection==='search'" class="win-window">
-      <div class="win-titlebar">
-        <span class="win-title">Search results</span>
-        <div class="win-controls">
-          <button class="win-btn" (click)="activeSection = 'repo'">✕</button></div>
-      </div>
-      <div class="nav-bar">
-        <div class="leftarrow" (click)="activeSection='repo'"><-</div>
-        <span class="path">{{team?.name}}>{{selectedRepo?.name}}>Risultati della ricerca</span>
-      </div>
-      <div class="win-body search-task-win-body">
+    <app-window *ngIf="activeSection==='search'"
+      title="Search results"
+      [path]="team?.name + ' > ' + selectedRepo?.name + ' > Risultati della ricerca'"
+      [leftArrowEnabled]="true"
+      [rightArrowEnabled]="false"
+      (close)="activeSection = 'repo'"
+      (leftClick)="activeSection = 'repo'">
+
+      <div>
         <span class="search-result">Risultati della ricerca</span>
         <div *ngIf="filterResults.length===0" class="search-empty">Nessun risultato trovato...</div>
         <div class="task-grid">
-          <div *ngFor="let task of filterResults" class="task-window" (click)="selectTask(task)">
-            <div class="task-header" [ngClass]="'difficulty-'+task.difficulty">
-              <span class="task-name">{{task.name}}</span>
-            </div>
-            <span class="task-duedate">completare entro: {{task.dueDate}}</span>
-            <span class="task-desc">{{task.description}}</span>
-            <span class="task-status" [ngClass]="'status-' + task.status">{{task.status}}</span>
-            <span class="assigned-to">assegnato a: {{task?.assignedTo?.user?.username || '—'}}</span>
-          </div>
+            <app-task-card
+              *ngFor="let task of filterResults"
+              [task]="task"
+              (selectedTask)="selectTask($event)">
+            </app-task-card>
         </div>
       </div>
+    </app-window>
+
+    <!-- ==================== FINESTRA: HISTORY DEI TASK DI UNA REPOSITORY ==================== -->
+    <app-window *ngIf="activeSection==='repoHistory'"
+      [title]="'Storia del repository ' + selectedRepo?.name"
+      [path]="team?.name + ' > ' + selectedRepo?.name + ' > history'"
+      [leftArrowEnabled]="true"
+      [rightArrowEnabled]="false"
+      (close)="activeSection = 'repo'"
+      (leftClick)="activeSection = 'repo'">
+
+      <div class="history-win-body">
+        <!-- intestazione colonne -->
+        <div class="history-header">
+          <span class="history-date">Data</span>
+          <span class="history-user">Utente</span>
+          <span class="history-entitytype">Tipo</span>
+          <span class="history-action">Azione</span>
+          <span class="history-entityid">ID</span>
+          <span class="history-details">Dettagli</span>
+          <span class="history-success">Stato</span>
+        </div>
+        <!-- righe log -->
+        <div class="history-scroll">
+          <div *ngFor="let log of repoHistory" class="history-row" [class.failed]="!log.success">
+            <span class="history-date">{{log.createdAt | date:'dd/MM/yy HH:mm'}}</span>
+            <span class="history-user">{{log.username}}</span>
+            <span class="history-entitytype">{{log.entityType}}</span>
+            <span class="history-action">{{log.action}}</span>
+            <span class="history-entityid">{{log.entityId}}</span>
+            <span class="history-details" [title]="log.details">{{log.details}}</span>
+            <span class="history-success">{{log.success ? 'SUCCESS' : 'FAILED'}}</span>
+          </div>
     </div>
+        </div>
+    </app-window>
 
     <!-- ==================== FINESTRA: HISTORY DEL TEAM ==================== -->
 
-    <div *ngIf="activeSection==='history'" class="win-window">
-      <div class="win-titlebar">
-        <span class="win-title"> Team history </span>
-      </div>
-      <div class="nav-bar">
-        <span class="path">{{team?.name}} > Team history</span>
-      </div>
+    <app-window *ngIf="activeSection==='history'"
+      title="Team history"
+      [path]="team?.name + ' > Team history'"
+      [leftArrowEnabled]="false"
+      [rightArrowEnabled]="false"
+      (close)="activeSection = ''">
 
-      <div class="win-body history-win-body">
+      <div class="history-win-body">
         <!-- intestazione colonne -->
         <div class="history-header">
           <span class="history-date">Data</span>
@@ -422,14 +206,13 @@
         </div>
       </div>
 
-      <!-- paginazione history -->
-      <div class="history-pagination">
-        <button [disabled]="historyLoading || historyPage === 0" (click)="historyPage = historyPage - 1; loadTeamHistory()">‹</button>
+      <div slot="footer" class="history-pagination">
+        <button [disabled]="historyPage === 0" (click)="historyPage = historyPage - 1; loadTeamHistory()">‹</button>
         <span>{{ historyPage + 1 }} / {{ historyTotalPages }}</span>
-        <button [disabled]="historyLoading || historyPage >= historyTotalPages - 1" (click)="historyPage = historyPage + 1; loadTeamHistory()">›</button>
+        <button [disabled]="historyPage >= historyTotalPages - 1" (click)="historyPage = historyPage + 1; loadTeamHistory()">›</button>
       </div>
 
-    </div>
+    </app-window>
     </div>
 
   <!-- ==================== POPUP: AGGIUNGI MEMBRO ==================== -->
@@ -461,64 +244,13 @@
   <!-- ==================== POPUP: CREA TASK ==================== -->
 
   <div *ngIf="showCreateTaskPopup" class="add-member-popup">
-    <div class="popup-window">
-      <div class="win-titlebar">
-        <span class="win-title">Nuovo task — {{selectedRepo?.name}}</span>
-        <div class="win-controls">
-          <button class="win-btn" (click)="showCreateTaskPopup = false">✕</button>
-        </div>
-      </div>
-      <div class="win-body">
-        <form class="create-task-form" (ngSubmit)="createTask()" ngNativeValidate>
-
-          <!-- nome obbligatorio -->
-          <div class="form-row">
-            <label class="form-label">Nome *</label>
-            <input class="search-query" type="text" [(ngModel)]="newTask.name" name="name" placeholder="Nome task" required/>
-          </div>
-          <!-- descrizione -->
-          <div class="form-row">
-            <label class="form-label">Descrizione</label>
-            <input class="search-query" type="text" [(ngModel)]="newTask.description" name="description" placeholder="Descrizione..."/>
-          </div>
-          <!-- priorità -->
-          <div class="form-row">
-            <label class="form-label">Priorità</label>
-            <select class="role-select form-select" [(ngModel)]="newTask.priority" name="priority">
-              <option value="LOW">LOW</option>
-              <option value="MEDIUM">MEDIUM</option>
-              <option value="HIGH">HIGH</option>
-            </select>
-          </div>
-          <!-- difficoltà -->
-          <div class="form-row">
-            <label class="form-label">Difficoltà</label>
-            <select class="role-select form-select" [(ngModel)]="newTask.difficulty" name="difficulty">
-              <option value="EASY">EASY</option>
-              <option value="MEDIUM">MEDIUM</option>
-              <option value="HARD">HARD</option>
-            </select>
-          </div>
-
-          <!-- scadenza -->
-          <div class="form-row">
-            <label class="form-label">Scadenza</label>
-            <input class="search-query" type="date" [(ngModel)]="newTask.dueDate" name="dueDate" [min]="today"/>
-          </div>
-          <!-- branch -->
-          <div class="form-row">
-            <label class="form-label">Branch</label>
-            <input class="search-query" type="text" [(ngModel)]="newTask.branchName" name="branchName" placeholder="Nome branch"/>
-          </div>
-          <!-- crea task -->
-          <div class="form-actions">
-            <button type="submit" class="win-btn add-member-btn">Crea</button>
-            <button type="button" class="win-btn add-member-btn" (click)="showCreateTaskPopup = false">Annulla</button>
-          </div>
-
-        </form>
-      </div>
-    </div>
+    <app-popup-create-task
+      [teamId]="team!.id"
+      [repoId]="selectedRepo!.id"
+      [repoName]="selectedRepo!.name"
+      (created)="showCreateTaskPopup = false; loadTeam(true)"
+      (undo)="showCreateTaskPopup = false">
+    </app-popup-create-task>
   </div>
 
 </div>

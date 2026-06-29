@@ -1,0 +1,9 @@
+<div class="task-card" (click)="selectedTask.emit(task)">
+<div class="task-header" [ngClass]="'difficulty-'+task.difficulty">
+  <span class="task-name">{{task.name}}</span>
+</div>
+<span class="task-duedate">completare entro: {{task.dueDate}}</span>
+<span class="task-desc">{{task.description}}</span>
+<span class="task-status" [ngClass]="'status-' + task.status">{{task.status}}</span>
+  <span class="task-assigned-to">assegnato a: {{task?.assignedTo?.user?.username || '—'}}</span>
+</div>

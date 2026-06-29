@@ -1,0 +1,125 @@
+/* ===== WINDOWS 98 UI PRIMITIVES ===== */
+
+.win-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border: 3px solid;
+  border-color: #c0c0c0 #5a5a5a #5a5a5a #c0c0c0;
+  outline: 1px solid #000;
+  background: #c0c0c0;
+}
+
+.win-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0.4vw;
+  height: clamp(6vh, 2.5vh, 32px);
+  background: linear-gradient(to right, #8b3a6b, #4a1c4a);
+  flex-shrink: 0;
+}
+
+.win-title {
+  color: #E8E6E1;
+  font-size: clamp(10px, 1.2vw, 16px);
+  font-family: 'W95FA', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-controls {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.win-btn {
+  width: clamp(16px, 1.8vw, 22px);
+  height: clamp(14px, 1.8vh, 20px);
+  font-size: clamp(8px, 0.9vw, 12px);
+  background: #c0c0c0;
+  color: #000;
+  border: 1px solid;
+  border-color: #ffffff #5a5a5a #5a5a5a #ffffff;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: monospace;
+}
+
+.win-btn:active {
+  border-color: #5a5a5a #ffffff #ffffff #5a5a5a;
+}
+
+.win-body {
+  flex: 1;
+  overflow-y: scroll;
+  padding: 1.5vw;
+  border: 2px solid;
+  border-color: #5a5a5a #ffffff #ffffff #5a5a5a;
+  margin: 0.4vw;
+  background: #ffffff;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5vw;
+  padding: 0.2vh 0.4vw;
+  background: #c0c0c0;
+  border-bottom: 1px solid #a0a0a0;
+  flex-shrink: 0;
+}
+
+.path {
+  font-family: 'W95FA', monospace;
+  font-size: 1.8vh;
+  color: #1a0a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 2px solid;
+  border-color: #5a5a5a #ffffff #ffffff #5a5a5a;
+  padding: 0.1vh 0.4vw;
+  background: #ffffff;
+  flex: 1;
+}
+
+.leftarrow,
+.rightarrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5vh;
+  height: 3.5vh;
+  font-family: 'W95FA', monospace;
+  font-size: 2vh;
+  color: floralwhite;
+  background: #b8b8b8;
+  box-shadow: 2px 2px 0 #4a4a4a, -1px -1px 0 #f0f0f0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.leftarrow:hover,
+.rightarrow:hover {
+  background: #c8c8c8;
+}
+
+.rightarrow.disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+
+.leftarrow:active,
+.rightarrow:active {
+  box-shadow: 1px 1px 0 #a5a5a5, -1px -1px 0 #d8d8d8;
+  transform: translate(1px, 1px);
+}

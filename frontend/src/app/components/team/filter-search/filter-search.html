@@ -1,0 +1,50 @@
+<!-- filtri di ricerca -->
+<div class="filter-row">
+
+  <!-- colonna sinistra -->
+  <div class="filter-col">
+    <input class="search-query" type="text" [(ngModel)]="searchTask.name" name="name" placeholder="Cerca per nome..."/>
+    <div class="filter-field">
+      <label class="form-label">Dal</label>
+      <input class="search-query" type="date" [(ngModel)]="searchTask.from" name="from"/>
+    </div>
+    <div class="filter-field">
+      <label class="form-label">Al</label>
+      <input class="search-query" type="date" [(ngModel)]="searchTask.to" name="to"/>
+    </div>
+    <div class="filter-field">
+      <label class="form-label">Scadenza</label>
+      <input class="search-query" type="number" [(ngModel)]="searchTask.expiringDays" name="expiringDays" placeholder="Fra quanti giorni scade?"/>
+    </div>
+  </div>
+
+  <!-- colonna destra-->
+  <div class="filter-col">
+    <select class="role-select filter-select" name="filterStatus" [(ngModel)]="searchTask.status">
+      <option value="">Tutti gli stati</option>
+      <option value="TO_DO">TO DO</option>
+      <option value="IN_PROGRESS">IN PROGRESS</option>
+      <option value="REVIEW">REVIEW</option>
+      <option value="COMPLETED">COMPLETED</option>
+      <option value="CANCELLED">CANCELLED</option>
+    </select>
+    <select class="role-select filter-select" name="filterPriority" [(ngModel)]="searchTask.priority">
+      <option value="">Tutte le priorità</option>
+      <option value="LOW">LOW</option>
+      <option value="MEDIUM">MEDIUM</option>
+      <option value="HIGH">HIGH</option>
+    </select>
+    <select class="role-select filter-select" name="filterDifficulty" [(ngModel)]="searchTask.difficulty">
+      <option value="">Tutte le difficoltà</option>
+      <option value="EASY">EASY</option>
+      <option value="MEDIUM">MEDIUM</option>
+      <option value="HARD">HARD</option>
+    </select>
+    <div class="filter-actions">
+      <button class="win-btn filter-btn" (click)="filterTasks()">Filtra</button>
+      <button class="win-btn filter-btn" (click)="reset()">Reset</button>
+    </div>
+  </div>
+
+</div>
+

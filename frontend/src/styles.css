@@ -1,5 +1,6 @@
 @import url(https://fonts.googleapis.com/css?family=VT323);
 @import 'ngx-toastr/toastr';
+@import 'app/components/team/window-common.css';
 
 @font-face {
   font-family: 'W95FA';

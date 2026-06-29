@@ -41,7 +41,7 @@ public class HistoryService {
         history.setUsername(event.getUsername());
         history.setAction(event.getAction());
         history.setEntityType(event.getEntityType());
-        history.setEntityId(event.getEntityId());
+        if(event.getEntityId()!=null) history.setEntityId(event.getEntityId());
         history.setDetails(event.getDetails());
         history.setSuccess(success);
         historyRepository.save(history);

@@ -37,6 +37,7 @@ public class TaskService {
 
     @Transactional
     public Task addTask(Task task, int repoId){
+        publishTaskEvent(HistoryAction.TASK_ADDED, repoId, "taskId=" + task.getId() + " " + task.getName());
 
         Repo repository=repoRepository.findById(repoId)
                 .orElseThrow(()->new RepoNotFoundException("ERROR_REPOSITORY_NOT_FOUND"));
@@ -51,7 +52,7 @@ public class TaskService {
                 .orElseThrow(()->new MemberNotFoundException("ERROR_MEMBER_NOT_FOUND"));
         task.setAssigner(assigner);
         taskRepository.save(task);
-        publishTaskEvent(HistoryAction.TASK_ADDED, task, "taskId=" + task.getId() + " " + task.getName());
+
 
         return task;
     }
@@ -60,7 +61,7 @@ public class TaskService {
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new TaskNotFoundException("ERROR_TASK_NOT_FOUND"));
 
-        publishTaskEvent(HistoryAction.TASK_ACCEPTED, task, "taskId=" + task.getId() + " " + task.getName());
+        publishTaskEvent(HistoryAction.TASK_ACCEPTED, task.getRepository().getId(), "taskId=" + task.getId() + " " + task.getName());
 
         isRepoActive(task);
         String userId=SecurityUtils.getUserKeycloakId();
@@ -85,7 +86,7 @@ public class TaskService {
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new TaskNotFoundException("ERROR_TASK_NOT_FOUND"));
 
-        publishTaskEvent(HistoryAction.TASK_REVIEW_SENT, task, "taskId=" + task.getId() + " " + task.getName());
+        publishTaskEvent(HistoryAction.TASK_REVIEW_SENT, task.getRepository().getId(), "taskId=" + task.getId() + " " + task.getName());
 
         isRepoActive(task);
         String userId=SecurityUtils.getUserKeycloakId();
@@ -104,7 +105,7 @@ public class TaskService {
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new TaskNotFoundException("ERROR_TASK_NOT_FOUND"));
 
-        publishTaskEvent(HistoryAction.TASK_REVIEW_APPROVED, task, "taskId=" + task.getId() + " " + task.getName());
+        publishTaskEvent(HistoryAction.TASK_COMPLETED, task.getRepository().getId(), task.getName());
 
         isRepoActive(task);
         if (task.getStatus() == Status.CANCELLED) throw new TaskCancelledException("ERROR_CANCELLED_TASK");
@@ -117,7 +118,7 @@ public class TaskService {
     public void rejectReview(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new TaskNotFoundException("ERROR_TASK_NOT_FOUND"));
-        publishTaskEvent(HistoryAction.TASK_REVIEW_REJECTED, task, "taskId=" + task.getId() + " " + task.getName());
+        publishTaskEvent(HistoryAction.TASK_REVIEW_REJECTED, task.getRepository().getId(), task.getName());
         isRepoActive(task);
         if (task.getStatus() == Status.CANCELLED) throw new TaskCancelledException("ERROR_CANCELLED_TASK");
         if (task.getStatus() != Status.REVIEW) throw new TaskNotInReviewException("ERROR_TASK_NOT_IN_REVIEW");
@@ -130,7 +131,7 @@ public class TaskService {
     public void cancelTask(int taskId){
         Task task=taskRepository.findById(taskId).
                 orElseThrow(()-> new TaskNotFoundException("ERROR_TASK_NOT_FOUND"));
-        publishTaskEvent(HistoryAction.TASK_CANCELLED, task, "taskId=" + task.getId() + " " + task.getName());
+        publishTaskEvent(HistoryAction.TASK_CANCELLED, task.getRepository().getId(), task.getName());
         if(task.getStatus()==Status.CANCELLED) throw new TaskCancelledException("ERROR_TASK_ALREADY_CANCELLED");
         if(task.getStatus()==Status.COMPLETED) throw new TaskCompletedException("ERROR_TASK_ALREADY_COMPLETED");
         isRepoActive(task);
@@ -174,13 +175,13 @@ public class TaskService {
         );
     }
 
-    private void publishTaskEvent(HistoryAction action, Task task, String details){
+    private void publishTaskEvent(HistoryAction action, int repoId, String details){
         eventPublisher.publishEvent(
                 new HistoryEvent(
                         SecurityUtils.getUsername(),
                         action,
                         "Task",
-                        task.getRepository().getId(),
+                        repoId,
                         details));
     }
 

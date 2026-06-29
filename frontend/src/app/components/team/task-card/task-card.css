@@ -1,0 +1,86 @@
+.task-card{
+  display: flex;
+  flex-direction: column;
+  border: 3px solid;
+  border-color: #c0c0c0 #5a5a5a #5a5a5a #c0c0c0;
+  outline: 1px solid #000;
+  background: #ffffff;
+  cursor: pointer;
+  height: clamp(200px, 30vh, 360px);
+}
+
+.task-card:hover {
+  outline: 1px dotted #000080;
+  background-color: #f6f6f6;
+}
+
+.task-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0.4vw;
+  min-height: clamp(28px, 5vh, 42px);
+  background: linear-gradient(to right, #8b3a6b, #4a1c4a);
+  flex-shrink: 0;
+  font-size: 3vh;
+  color: #E8E6E1;
+  font-family: 'W95FA', monospace;
+  overflow: hidden;
+  word-break: break-word;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.task-duedate {
+  font-size: 2vh;
+  text-align: right;
+  padding-right: 1.5vh;
+  color: #1a0a1a;
+}
+
+.task-desc {
+  padding: 0.5vw 0.5vw 1.2vh;
+  font-size: 2.5vh;
+  color: #000;
+  font-family: 'W95FA', monospace;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.task-status {
+  display: block;
+  padding: 0.3vw 0.5vw;
+  font-size: 3vh;
+  font-family: 'W95FA', monospace;
+  border-top: 1px solid #a0a0a0;
+  line-height: 1;
+}
+
+.task-assigned-to {
+  display: block;
+  padding: 0.4vw 0.3vw;
+  font-size: 2.5vh;
+  font-family: 'W95FA', monospace;
+  color: #1a0a1a;
+  background: #ffffff;
+  border: 3px solid;
+  border-color: #5a5a5a #d5d5d5 #c5c5c5 #7a7a7a;
+  margin: 0.4vw 0.5vw;
+  line-height: 2vh;
+}
+
+
+.status-TO_DO       { color: #444; }
+.status-IN_PROGRESS { color: #000080; }
+.status-REVIEW      { color: #804000; }
+.status-COMPLETED   { color: #006400; }
+.status-CANCELLED   { color: #8b0000; }
+
+.difficulty-EASY   { background: linear-gradient(to right, #1a6b3a, #0a3a1c); }
+.difficulty-MEDIUM { background: linear-gradient(to right, #8b5a1a, #4a2a0a); }
+.difficulty-HARD   { background: linear-gradient(to right, #8b1a1a, #4a0a0a); }

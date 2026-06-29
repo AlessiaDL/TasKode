@@ -1,0 +1,26 @@
+/* FINESTRA REPOSITORY (LISTA TASK)  */
+
+.task-section-label {
+  font-family: 'W95FA', monospace;
+  font-size: 3vh;
+  color: #1a0a1a;
+  background: #c0c0c0;
+  padding: 0.4vh 0.8vw;
+  margin-bottom: 0.8vh;
+  margin-top: 1.5vh;
+  border: 2px solid;
+  border-color: #5a5a5a #ffffff #ffffff #5a5a5a;
+  cursor: pointer;
+  user-select: none;
+}
+
+.task-section-label:hover {
+  background: #d0d0d0;
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14vw, 1fr));
+  gap: 1vw;
+  padding: 0.5vw;
+}

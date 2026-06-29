@@ -1,0 +1,57 @@
+<div class="popup-window">
+  <div class="win-titlebar">
+    <span class="win-title">Nuovo task — {{repoName}}</span>
+    <div class="win-controls">
+      <button class="win-btn" (click)="undo.emit()">✕</button>
+    </div>
+  </div>
+  <div class="win-body">
+    <form class="create-task-form" (ngSubmit)="createTask()" ngNativeValidate>
+
+      <!-- nome obbligatorio -->
+      <div class="form-row">
+        <label class="form-label">Nome *</label>
+        <input class="search-query" type="text" [(ngModel)]="newTask.name" name="name" placeholder="Nome task" required/>
+      </div>
+      <!-- descrizione -->
+      <div class="form-row">
+        <label class="form-label">Descrizione</label>
+        <input class="search-query" type="text" [(ngModel)]="newTask.description" name="description" placeholder="Descrizione..."/>
+      </div>
+      <!-- priorità -->
+      <div class="form-row">
+        <label class="form-label">Priorità</label>
+        <select class="role-select form-select" [(ngModel)]="newTask.priority" name="priority">
+          <option value="LOW">LOW</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HIGH">HIGH</option>
+        </select>
+      </div>
+      <!-- difficoltà -->
+      <div class="form-row">
+        <label class="form-label">Difficoltà</label>
+        <select class="role-select form-select" [(ngModel)]="newTask.difficulty" name="difficulty">
+          <option value="EASY">EASY</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HARD">HARD</option>
+        </select>
+      </div>
+      <!-- scadenza -->
+      <div class="form-row">
+        <label class="form-label">Scadenza</label>
+        <input class="search-query" type="date" [(ngModel)]="newTask.dueDate" name="dueDate" [min]="today"/>
+      </div>
+      <!-- branch -->
+      <div class="form-row">
+        <label class="form-label">Branch</label>
+        <input class="search-query" type="text" [(ngModel)]="newTask.branchName" name="branchName" placeholder="Nome branch"/>
+      </div>
+      <!-- crea task -->
+      <div class="form-actions">
+        <button type="submit" class="win-btn add-member-btn">Crea</button>
+        <button type="button" class="win-btn add-member-btn" (click)="undo.emit()">Annulla</button>
+      </div>
+
+    </form>
+  </div>
+</div>

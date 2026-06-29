@@ -1,8 +1,10 @@
 package it.alessiadl.taskode.support;
 
 import it.alessiadl.taskode.support.exceptions.*;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -13,8 +15,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({InvalidDateRangeException.class,
                         RepoNotInTeamException.class,
                         TaskNotInReviewException.class,
-                TaskNotAssignedException.class})
-    public ResponseEntity<ResponseMessage> handleBadRequest(RuntimeException e){
+                        TaskNotAssignedException.class,
+                        MethodArgumentNotValidException.class,
+                        ConstraintViolationException.class})
+    public ResponseEntity<ResponseMessage> handleBadRequest(Exception e){
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(new ResponseMessage(e.getMessage()));

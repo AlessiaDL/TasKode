@@ -1,0 +1,38 @@
+<app-filter-search
+  [teamId]="teamId"
+  [repoId]="repo.id"
+  (results)="results.emit($event)">
+</app-filter-search>
+
+<app-expandable-task-section [repoId]="repo.id" [sectionName]="'I miei task'">
+  <ng-container *ngFor="let task of repo.tasks">
+    <app-task-card
+      *ngIf="task.assignedTo?.user?.username === userUsername && task.status!=='COMPLETED' && task.status!=='CANCELLED'"
+      class="task-window"
+      [task]="task"
+      (selectedTask)="taskSelected.emit($event)">
+    </app-task-card>
+  </ng-container>
+</app-expandable-task-section>
+
+<app-expandable-task-section [repoId]="repo.id" [sectionName]="'Tutti i task'">
+  <ng-container *ngFor="let task of repo.tasks">
+    <app-task-card
+      *ngIf="task.status !== 'COMPLETED' && task.status !== 'CANCELLED'"
+      class="task-window"
+      [task]="task"
+      (selectedTask)="taskSelected.emit($event)">
+    </app-task-card>
+  </ng-container>
+</app-expandable-task-section>
+
+<app-expandable-task-section [repoId]="repo.id" [sectionName]="'Completati e cancellati'">
+  <ng-container *ngFor="let task of repo.tasks">
+    <app-task-card
+      *ngIf="task.status === 'COMPLETED' || task.status === 'CANCELLED'"
+      class="task-window"
+      [task]="task"
+      (selectedTask)="taskSelected.emit($event)">
+    </app-task-card>
+  </ng-container>
+</app-expandable-task-section>

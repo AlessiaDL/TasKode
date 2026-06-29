@@ -13,11 +13,15 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Validated
 @RestController
 @RequestMapping("/teams")
 public class TeamController {
@@ -27,7 +31,7 @@ public class TeamController {
     private HistoryService historyService;
 
     @PostMapping
-    public ResponseEntity<Team> createTeam(@RequestParam String name){
+    public ResponseEntity<Team> createTeam(@RequestParam @NotBlank @Size(max=50) String name){
         Team team= teamService.createTeam(name);
         return new ResponseEntity<>(team, HttpStatus.CREATED);
     }
@@ -51,8 +55,8 @@ public class TeamController {
     @PostMapping("/{teamId}/repositories")
     @PreAuthorize("@teamSecurity.isOwnerOrPM(#teamId)") //DA RIVEDERE -> divisione delle responsabilità non rispettata
     public ResponseEntity<ResponseMessage> addRepository(@PathVariable int teamId,
-                                           @RequestParam String repoName,
-                                           @RequestParam String repoURL){
+                                           @RequestParam @NotBlank @Size(max=100) String repoName,
+                                           @RequestParam @NotBlank @Size(max=255) String repoURL){
             teamService.addRepository(teamId, repoName, repoURL);
             return new ResponseEntity<>(new ResponseMessage("Repository aggiunta"),HttpStatus.CREATED);
 

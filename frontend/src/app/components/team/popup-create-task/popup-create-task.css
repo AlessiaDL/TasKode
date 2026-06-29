@@ -1,0 +1,76 @@
+.popup-window {
+  width: clamp(280px, 35vw, 500px);
+  background: #c0c0c0;
+  border: 3px solid;
+  border-color: #ffffff #5a5a5a #5a5a5a #ffffff;
+  outline: 1px solid #000;
+}
+
+.search-query {
+  width: 100%;
+  height: 4vh;
+  box-sizing: border-box;
+  padding: 0.5vh 0.6vw;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(11px, 1.3vw, 16px);
+  border: 2px solid;
+  border-color: #5a5a5a #ffffff #ffffff #5a5a5a;
+  background: #ffffff;
+  color: #1a0a1a;
+  outline: none;
+  flex: 1;
+}
+
+.role-select {
+  display: inline-block;
+  cursor: pointer;
+  font-size: clamp(11px, 2vh, 18px);
+  color: #000000;
+  padding: 0.6vh 1.8em 0.6vh 0.4vw;
+  height: 4vh;
+  flex: 1;
+}
+
+.role-select:focus {
+  background-color: #d0c8d0;
+}
+
+.add-member-btn {
+  width: auto;
+  height: auto;
+  font-size: clamp(11px, 1.3vw, 16px);
+  padding: 0.5vh 1.2vw;
+  white-space: nowrap;
+}
+
+.create-task-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vh;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 0.6vh;
+}
+
+.form-label {
+  font-family: 'W95FA', monospace;
+  font-size: clamp(10px, 1.4vh, 14px);
+  color: #5a5a5a;
+  min-width: 6vw;
+  flex-shrink: 0;
+}
+
+.form-select {
+  flex: 1;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.8vw;
+  padding-top: 0.6vh;
+}

@@ -4,6 +4,8 @@ package it.alessiadl.taskode.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.alessiadl.taskode.entities.enumerations.RepoStatus;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,10 +27,14 @@ public class Repo {
     @Column(name="id",nullable=false)
     private int id;
 
+    @NotBlank
+    @Size(max=100)
     @Column(name="name",nullable=false,length=100)
     private String name;
 
+    @NotBlank
     @URL
+    @Size(max=255)
     @Column(name="url",nullable=false,length=255,unique = true)
     private String url;
 

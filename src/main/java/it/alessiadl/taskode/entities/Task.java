@@ -3,6 +3,8 @@ package it.alessiadl.taskode.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.alessiadl.taskode.entities.enumerations.*;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,9 +31,12 @@ public class Task {
     @JoinColumn(name="repoID",nullable=false)
     private Repo repository;
 
+    @NotBlank
+    @Size(max=50)
     @Column(name="name",nullable = false,length=50)
     private String name;
 
+    @Size(max=255)
     @Column(name="description",nullable = true,length=255)
     private String description;
 
@@ -53,6 +58,7 @@ public class Task {
     @Column(name="createdAt",nullable = false)
     private LocalDateTime createdAt;
 
+    @Size(max=50)
     @Column(name="branchName",nullable = true,length=50)
     private String branchName;
 

@@ -2,6 +2,8 @@ package it.alessiadl.taskode.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,6 +23,8 @@ public class Team {
     @Column(name="id",nullable=false)
     private int id;
 
+    @NotBlank
+    @Size(max=50)
     @Column(name="name",nullable=false,length=50)
     private String name;
 
