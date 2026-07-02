@@ -1,0 +1,7 @@
+<div class="task-grid">
+  <div *ngFor="let repo of cancelledRepositories" class="icon" (click)="repoSelected.emit(repo)">
+    <img src="icons/w95_4.ico">
+    <span>{{repo.name}}</span>
+  </div>
+</div>
+<div *ngIf="cancelledRepositories.length === 0" class="search-empty">Nessun progetto cancellato...</div>

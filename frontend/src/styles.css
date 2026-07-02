@@ -1,10 +1,15 @@
 @import url(https://fonts.googleapis.com/css?family=VT323);
 @import 'ngx-toastr/toastr';
-@import 'app/components/team/window-common.css';
+@import 'app/components/teamdashboard/window-common.css';
 
 @font-face {
   font-family: 'W95FA';
   src: url('/fonts/W95FA.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'MSW98UI';
+  src: url('/fonts/MSW98UI-Regular.otf') format('opentype');
 }
 
 .toast-container .ngx-toastr {
@@ -41,14 +46,52 @@
 .toast-success .toast-title { background: linear-gradient(to right, #1a6b3a, #0a3a1c); }
 .toast-warning .toast-title { background: linear-gradient(to right, #8b5a1a, #4a2a0a); }
 
+
+:root {
+  /* desktop */
+  --desktop-width: 20vw;
+  --content-left: 21vw;
+  --icon-min-size: 70px;
+  --icon-label-display: block;
+  --icon-font-size: clamp(10px, 1.5vw, 20px);
+}
+
+@media screen and (min-width: 1440px) {
+  /* large desktop */
+  :root {
+    --icon-min-size: 5vw;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  /* tablet */
+  :root {
+    --desktop-width: 80px;
+    --content-left: 84px;
+    --icon-min-size: 70px;
+    --icon-font-size: 10px;
+  }
+}
+
+@media screen and (max-width: 575px) {
+  /* mobile */
+  :root {
+    --desktop-width: 70px;
+    --content-left: 74px;
+    --icon-min-size: 70px;
+  }
+}
+
 html, body {
   background: linear-gradient(135deg, #0d0a0d 0%, #1a0a1a 100%);
   background-attachment: fixed;
   color: #E8E6E1;
-  font-size: 1.4em;
+  font-size: 16px;
   font-family: 'W95FA', monospace;
   height: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
 }

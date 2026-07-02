@@ -1,6 +1,8 @@
 <div class="overlay"></div>
 <div class="scanline"></div>
-<div class="wrapper">
+<div class="wrapper" id="top">
+  <app-header (login)="login()"></app-header>
+
   <div class="content clearfix">
 
     <header class="site clearfix">
@@ -23,13 +25,6 @@
 
       </div>
     </header>
-    <nav class="site clear">
-      <ul>
-        <li>
-
-        </li>
-      </ul>
-    </nav>
 
     <div class="terminal">
       @for (line of displayedTerminal; track $index) {
@@ -37,7 +32,7 @@
           <span class="prompt">C:\&gt; </span>
           <span class="text">{{ line }}</span>
           @if ($last) {
-            <span class="cursor" [class.visible]="showCursor">█</span>
+            <span class="cursor">█</span>
           }
         </div>
       }

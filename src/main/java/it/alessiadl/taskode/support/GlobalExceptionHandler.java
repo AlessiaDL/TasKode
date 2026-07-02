@@ -16,12 +16,17 @@ public class GlobalExceptionHandler {
                         RepoNotInTeamException.class,
                         TaskNotInReviewException.class,
                         TaskNotAssignedException.class,
-                        MethodArgumentNotValidException.class,
-                        ConstraintViolationException.class})
+                        MethodArgumentNotValidException.class})
     public ResponseEntity<ResponseMessage> handleBadRequest(Exception e){
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(new ResponseMessage(e.getMessage()));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ResponseMessage> handleConstraintViolation(ConstraintViolationException e){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ResponseMessage("Formato non valido: controlla i dati inseriti"));
     }
 
     //403 FORBIDDEN

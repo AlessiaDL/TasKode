@@ -1,0 +1,51 @@
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(160px, 15vw), 1fr));
+  gap: 1vw;
+  padding: 0.5vw;
+}
+
+.icon {
+  opacity: 0.4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  padding: 0.5vw;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  gap: 0.5vw;
+  user-select: none;
+}
+
+.icon:hover {
+  background: rgba(139, 58, 107, 0.35);
+  outline: 1px dotted #b05090;
+}
+
+.icon img {
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.icon span {
+  font-family: 'W95FA', monospace;
+  font-size: var(--icon-font-size);
+  color: #1a0a1a;
+  word-break: break-word;
+  width: 100%;
+
+  line-height: 1.2;
+  display: var(--icon-label-display);
+}
+
+.search-empty {
+  color: #5a5a5a;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(11px, 1.2vw, 16px);
+  padding: 1vh 0;
+}

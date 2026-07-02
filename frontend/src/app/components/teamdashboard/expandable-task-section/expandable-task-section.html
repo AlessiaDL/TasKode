@@ -1,0 +1,9 @@
+
+<div class="task-section-label" (click)="expanded = !expanded">
+  <span>{{ expanded ? 'v' : '>' }}</span> {{ sectionName }}
+</div>
+<div class="task-grid-wrapper" [class.expanded]="expanded">
+  <div class="task-grid">
+    <ng-content></ng-content>
+  </div>
+</div>

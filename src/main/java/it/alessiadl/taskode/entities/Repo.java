@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.alessiadl.taskode.entities.enumerations.RepoStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -33,7 +34,7 @@ public class Repo {
     private String name;
 
     @NotBlank
-    @URL
+    @Pattern(regexp = "^(https?://)?([\\w-]+\\.)+[\\w-]+(/.*)?$")
     @Size(max=255)
     @Column(name="url",nullable=false,length=255,unique = true)
     private String url;

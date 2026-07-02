@@ -1,0 +1,26 @@
+<div class="history-win-body">
+  <div class="history-hscroll">
+    <div class="history-table">
+      <div class="history-header">
+        <span class="history-date">Data</span>
+        <span class="history-user">Utente</span>
+        <span class="history-entitytype">Tipo</span>
+        <span class="history-action">Azione</span>
+        <span class="history-entityid">ID</span>
+        <span class="history-details">Dettagli</span>
+        <span class="history-success">Stato</span>
+      </div>
+      <div class="history-scroll">
+        <div *ngFor="let log of logs" class="history-row" [class.failed]="!log.success">
+          <span class="history-date">{{log.createdAt | date:'dd/MM/yy HH:mm'}}</span>
+          <span class="history-user">{{log.username}}</span>
+          <span class="history-entitytype">{{log.entityType}}</span>
+          <span class="history-action">{{log.action}}</span>
+          <span class="history-entityid">{{log.entityId}}</span>
+          <span class="history-details" [title]="log.details">{{log.details}}</span>
+          <span class="history-success">{{log.success ? 'SUCCESS' : 'FAILED'}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

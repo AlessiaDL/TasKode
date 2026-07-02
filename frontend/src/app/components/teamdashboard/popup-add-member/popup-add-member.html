@@ -1,0 +1,19 @@
+<div class="popup-window">
+  <div class="win-titlebar">
+    <span class="win-title">Aggiungi membro</span>
+    <div class="win-controls">
+      <button class="win-btn win-close-btn" (click)="undo.emit()">✕</button>
+    </div>
+  </div>
+  <div class="win-body">
+    <input class="search-query" type="text" placeholder="Cerca per username..." (input)="onSearch($any($event.target).value)"/>
+    <div *ngFor="let user of searchResults" class="search-result-row" (click)="addMember(user)">
+      <img src="icons/utente.ico">
+      <span class="member-name">{{user.username}}</span>
+      <span class="member-role">{{user.email}}</span>
+    </div>
+    <div *ngIf="hasSearched && searchResults.length === 0" class="search-empty">
+      Nessun risultato
+    </div>
+  </div>
+</div>

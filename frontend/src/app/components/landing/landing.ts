@@ -1,10 +1,11 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import Keycloak from 'keycloak-js';
+import { Header } from './header/header';
 
 @Component({
   selector: 'app-landing',
-  imports: [CommonModule],
+  imports: [CommonModule, Header],
   templateUrl: './landing.html',
   styleUrl: './landing.css'
 })
@@ -20,16 +21,10 @@ export class Landing implements OnInit {
 
   displayedTerminal: string[] = [];
   showLogin = false;
-  showCursor = true;
   currentLine = 0;
   currentChar = 0;
 
   ngOnInit() {
-    setInterval(() => {
-      this.showCursor = !this.showCursor;
-      this.cdr.detectChanges();
-    }, 500);
-
     setTimeout(() => this.typeNext(), 1800);
   }
 

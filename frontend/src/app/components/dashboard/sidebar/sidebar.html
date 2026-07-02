@@ -1,0 +1,52 @@
+<div class="sidebar">
+  <div class="tab-body">
+    <menu role="tablist">
+      <li role="tab" [attr.aria-selected]="activeTab === 'inviti'" (click)="activeTab = 'inviti'"><a>INVITI</a></li>
+      <li role="tab" [attr.aria-selected]="activeTab === 'nuovo-team'" (click)="activeTab = 'nuovo-team'"><a>NUOVO TEAM</a></li>
+    </menu>
+    <div class="window" role="tabpanel">
+      <div class="window-body">
+        <div *ngIf="activeTab === 'inviti'">
+          <div class="invitations-header">
+            <div *ngIf="invitations.length===0"> sembra che nessuno ti voglia nel suo team...</div>
+            <div *ngIf="invitations.length===1"> un team vuole la tua presenza... beh non hai molta scelta</div>
+            <div *ngIf="invitations.length>1"> {{invitations.length}} team vogliono la tua presenza. Scegli saggiamente</div>
+          </div>
+          <div class="invitations">
+            <div *ngFor="let inv of invitations" class="invitation-item">
+              <span class="inv-prompt">$ invito --da "{{inv.team.name}}"</span>
+              <span class="inv-prompt inv-sub">&gt; accettare? [S/n]</span>
+              <button class="button-54 b-accetta" role="button" (click)="acceptInvitation.emit(inv.team.id)">ACCETTA</button>
+              <button class="button-54 b-rifiuta" role="button" (click)="rejectInvitation.emit(inv.team.id)">RIFIUTA</button>
+              <span class="inv-separator">────────────────────────────</span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="activeTab === 'nuovo-team'">
+          <div>vuoi compagnia? crea un nuovo team</div>
+          <input
+            class="retro-input"
+            type="text"
+            placeholder="Nome team..."
+            [value]="newTeamName"
+            (input)="newTeamName = $any($event.target).value"
+          />
+          <button class="button-54 nuovo-team" role="button" (click)="onCreateTeam()">CREA UN NUOVO TEAM </button>
+        </div>
+      </div>
+
+      <div class="clippy-section">
+        <div class="title-bar">
+          <div class="title-bar-text">clippy</div>
+          <div class="title-bar-controls">
+          </div>
+        </div>
+        <div class="clippy-window-body">
+          <div class="wrapper-animation">
+          <img src="images/Clippy.webp" class="clippy-img"/>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

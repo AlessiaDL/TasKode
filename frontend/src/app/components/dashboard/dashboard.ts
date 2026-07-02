@@ -9,11 +9,12 @@ import {Task} from '../../models/task.model';
 import {Team} from '../../models/team.model';
 import {Observable} from 'rxjs';
 import {Router} from '@angular/router';
+import {Sidebar} from './sidebar/sidebar';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [NgForOf, NgIf],
+  imports: [NgForOf, NgIf, Sidebar],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
@@ -24,10 +25,6 @@ export class Dashboard implements OnInit{
   username: string = ''
   userActiveTasks: Task[] = []
   activeTasksCount: {[teamId: number]: number} = {}
-  activeTab: string = 'inviti'
-  newTeamName: string = '';
-
-
   constructor(private router: Router,
               private teamService: TeamService,
               private teamMemberService: TeamMemberService,
@@ -36,21 +33,23 @@ export class Dashboard implements OnInit{
               private taskService: TaskService) {}
 
   ngOnInit() {
-    setInterval(() => {
-      this.currentTime = new Date().toLocaleTimeString('it-IT');
-      this.cdr.detectChanges();
-    }, 1000);
 
     this.userService.syncMe().subscribe(() => {
       this.loadTeams();
-      this.teamMemberService.getPendingInvitations().subscribe(data => {
-        this.invitations = data;
-        this.cdr.detectChanges();
-      });
+      this.loadInvitations();
       this.userService.getActiveTasks().subscribe(data => {
         this.userActiveTasks = data;
         this.cdr.detectChanges();
       });
+    });
+
+    setInterval(() => this.loadInvitations(), 15000);
+  }
+
+  loadInvitations() {
+    this.teamMemberService.getPendingInvitations().subscribe(data => {
+      this.invitations = data;
+      this.cdr.detectChanges();
     });
   }
 
@@ -75,9 +74,7 @@ export class Dashboard implements OnInit{
   }
 
   createTeam(name: string) {
-
-    this.teamService.createTeam(name).subscribe(data => {this.newTeamName=data.name, this.loadTeams();});
-
+    this.teamService.createTeam(name).subscribe(() => this.loadTeams());
   }
 
   acceptInvitation(teamId: number) {

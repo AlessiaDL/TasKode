@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import Keycloak from 'keycloak-js';
 import { Landing } from './components/landing/landing';
 import { Dashboard } from './components/dashboard/dashboard';
-import { TeamDashboard } from './components/team/team'
+import { TeamDashboard } from './components/teamdashboard/teamdashboard'
 
 const authGuard: CanActivateFn = () => {
   const keycloak = inject(Keycloak);

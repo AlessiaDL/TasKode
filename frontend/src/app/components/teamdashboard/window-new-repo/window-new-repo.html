@@ -1,0 +1,37 @@
+<div class="new-repo-form">
+  <span class="form-title">
+    <img src="icons/w2k_wmp_15.ico" class="title-icon"/>
+    Crea nuovo progetto
+  </span>
+
+  <form class="new-repo-fields" (ngSubmit)="showPopup=true" ngNativeValidate>
+    <div class="form-row">
+      <label class="form-label">
+        <img src="icons/w2k_write_document.ico" class="label-icon"/>
+        Nome
+      </label>
+      <input class="search-query" type="text" [(ngModel)]="newRepo.name" name="nomeProgetto" placeholder="Inserisci nome..." required/>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">
+        <img src="icons/wxp_15.ico" class="label-icon"/>
+        URL
+      </label>
+      <input class="search-query" type="text" [(ngModel)]="newRepo.URL" name="urlRepository" placeholder="Inserisci URL..." required/>
+    </div>
+    <span *ngIf="newRepo.URL && !isValidRepoUrl" class="field-hint">URL non valido, deve essere un link</span>
+
+    <div class="form-actions">
+      <button type="submit" class="win-btn add-member-btn" [disabled]="!isValidRepoUrl">Crea Progetto</button>
+    </div>
+  </form>
+
+  <app-popup-are-you-sure *ngIf="showPopup"
+    [message]="confirmMessage"
+    (executeAction)="creaRepo(); showPopup=false"
+    (close)="showPopup=false">
+    <a *ngIf="isValidRepoUrl" [href]="newRepo.URL" target="_blank" rel="noopener" class="confirm-url">{{newRepo.URL}}</a>
+    <span *ngIf="!isValidRepoUrl" class="confirm-url-text">{{newRepo.URL}}</span>
+  </app-popup-are-you-sure>
+</div>

@@ -53,7 +53,7 @@ public class TeamController {
     }
 
     @PostMapping("/{teamId}/repositories")
-    @PreAuthorize("@teamSecurity.isOwnerOrPM(#teamId)") //DA RIVEDERE -> divisione delle responsabilità non rispettata
+    @PreAuthorize("@teamSecurity.isOwnerOrPM(#teamId)")
     public ResponseEntity<ResponseMessage> addRepository(@PathVariable int teamId,
                                            @RequestParam @NotBlank @Size(max=100) String repoName,
                                            @RequestParam @NotBlank @Size(max=255) String repoURL){

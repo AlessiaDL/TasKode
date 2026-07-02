@@ -1,0 +1,63 @@
+.repo-cancelled-badge {
+  display: inline-block;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(13px, 2vh, 18px);
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  color: #8b0000;
+  background: #ffd0d0;
+  border: 2px solid #8b0000;
+  padding: 0.4vh 1vw;
+  margin-bottom: 1vh;
+}
+
+.repo-ghost {
+  opacity: 0.75;
+  filter: grayscale(20%);
+}
+
+.repo-toolbar-title {
+  display: block;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(20px, 3.2vh, 30px);
+  color: #4a1c4a;
+  margin-bottom: 1vh;
+}
+
+.repo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8vh 0.5vw;
+  padding-bottom: 1.2vh;
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 1vh;
+}
+
+.repo-toolbar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8vw;
+  width: auto;
+  height: auto;
+  min-width: 15vw;
+  font-size: clamp(16px, 2.4vh, 22px);
+  padding: 1.4vh 1.6vw;
+  white-space: nowrap;
+}
+
+.repo-toolbar-btn img {
+  width: 3.2vh;
+  height: 3.2vh;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 767px) {
+  .repo-toolbar-btn {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: clamp(13px, 3.4vw, 18px);
+    padding: 1.2vh 2vw;
+  }
+}

@@ -1,0 +1,117 @@
+.new-repo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+}
+
+.new-repo-fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1.8vh 0.8vw;
+}
+
+.form-title {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  font-size: clamp(13px, 8vh,30px);
+  color: #4a1c4a;
+  margin-bottom: 0.4vh;
+  padding-bottom:2vh;
+  border-bottom: 2px solid #8b3a6b;
+}
+
+.title-icon {
+  width: clamp(24px, 3.6vh, 36px);
+  height: clamp(24px, 3.6vh, 36px);
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 0.6vh;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  font-size: clamp(10px, 4vh, 8vh);
+  color: #5a5a5a;
+}
+
+.label-icon {
+  width: clamp(20px, 3vh, 28px);
+  height: clamp(20px, 3vh, 28px);
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.search-query {
+  flex: 1;
+  height: 5vh;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5vh 0.6vw;
+  font-size: clamp(11px, 1.3vw, 16px);
+  border: 2px solid;
+  border-color: #5a5a5a #ffffff #ffffff #5a5a5a;
+  background: #ffffff;
+  color: #1a0a1a;
+  outline: none;
+}
+
+.search-query:focus {
+  background: #f5eef5;
+}
+
+.field-hint {
+  grid-column: 1 / -1;
+  color: #a01818;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(14px, 2vh, 18px);
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.8vw;
+  padding-top: 0.4vh;
+}
+
+.add-member-btn {
+  width: auto;
+  height: auto;
+  font-size: clamp(11px, 1.3vw, 16px);
+  padding: 0.5vh 1.2vw;
+  white-space: nowrap;
+}
+
+.add-member-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.confirm-url {
+  color: #2a4d9b;
+  text-decoration: underline;
+  font-size: clamp(16px, 2.4vh, 22px);
+  word-break: break-all;
+  cursor: pointer;
+}
+
+.confirm-url:visited {
+  color: #6a2d9b;
+}
+
+.confirm-url-text {
+  color: #1a0a1a;
+  font-size: clamp(16px, 2.4vh, 22px);
+  word-break: break-all;
+}

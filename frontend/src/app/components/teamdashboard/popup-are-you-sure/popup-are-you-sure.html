@@ -1,0 +1,10 @@
+<div class="confirm-overlay">
+  <div class="confirm-popup">
+    <span>{{ message }}</span>
+    <ng-content></ng-content>
+    <div class="form-actions">
+      <button class="win-btn add-member-btn" (click)="executeAction.emit()">Sì</button>
+      <button class="win-btn add-member-btn" (click)="close.emit()">No</button>
+    </div>
+  </div>
+</div>
