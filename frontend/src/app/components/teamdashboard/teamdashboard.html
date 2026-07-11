@@ -5,23 +5,23 @@
 <div class="desktop">
 
   <!-- icona dei membri  -->
-  <div class="icon" (click)="activeSection = 'membri'">
+  <div class="icon" (click)="openSection('membri')">
     <img src="icons/w98_address_book_users.ico">
     <span>Membri</span>
   </div>
 
   <!-- icona history del team -->
-  <div class="icon" (click)="activeSection = 'history'">
+  <div class="icon" (click)="openSection('history')">
     <img src="icons/w95_25.ico">
     <span>Storia</span>
   </div>
-  <div class="icon" (click)="activeSection = 'addrepo'">
+  <div class="icon" (click)="openSection('addrepo')">
     <img src="icons/w98_rename.ico">
     <span>Nuovo progetto</span>
   </div>
 
   <!-- icona repository cancellati -->
-  <div class="icon" (click)="activeSection = 'cestino'">
+  <div class="icon" (click)="openSection('cestino')">
     <img src="icons/w98_recycle_bin_full.ico">
     <span>Cestino</span>
   </div>
@@ -38,211 +38,10 @@
 
   <div class="content">
 
-    <!-- ==================== FINESTRA: LISTA MEMBRI ==================== -->
+    <!-- ==================== ROUTING ==================== -->
 
-    <app-window *ngIf="activeSection === 'membri'"
-      title="Membri - {{team?.name}}"
-        path="{{team?.name}}> membri"
-        [leftArrowEnabled]="false"
-        [rightArrowEnabled]="false"
-        (close)="activeSection=''">
+    <router-outlet (deactivate)="loadTeam()"></router-outlet>
 
-        <!-- riga per ogni membro -->
-        <div *ngFor="let member of team?.members" class="members-row">
-          <img [src]="member.role === 'PENDING' ? 'icons/w98_envelope_closed.ico' : 'icons/utente.ico'">
-          <span class="member-name">{{member.user.username}}</span>
-
-          <!-- cambio ruolo -->
-          <ng-container *ngIf="userRole === 'OWNER' && member.role !== 'OWNER' && member.role !== 'PENDING'; else roleLabel">
-            <select class="role-select" [value]="member.role" (change)="changeRole(member, $any($event.target).value)">
-              <option value="PROJECT_MANAGER">PROJECT_MANAGER</option>
-              <option value="DEV_SENIOR">DEV_SENIOR</option>
-              <option value="DEV_JUNIOR">DEV_JUNIOR</option>
-            </select>
-          </ng-container>
-
-
-          <ng-template #roleLabel>
-            <span class="member-role">{{member.role}}</span>
-          </ng-template>
-
-          <!-- rimuovi membro -->
-          <img *ngIf="userRole === 'OWNER' && member.role !== 'OWNER'"
-               src="icons/wxp_240.ico" class="remove-member-icon"
-               (click)="confirmRemoveMember(member)">
-        </div>
-
-        <!-- bottone ggiungi membro -->
-        <div *ngIf="userRole=='OWNER'" class="add-member-row">
-          <button class="win-btn add-member-btn" (click)="showAddMemberPopup=true">+ Aggiungi membro</button>
-        </div>
-
-    </app-window>
-    <app-popup-are-you-sure *ngIf="showRemoveMemberPopup"
-      [message]="'Sei sicuro di voler rimuovere ' + memberToRemove?.user?.username + ' dal team?'"
-      (executeAction)="removeMember()"
-      (close)="showRemoveMemberPopup=false; memberToRemove=null">
-    </app-popup-are-you-sure>
-
-    <!-- ==================== FINESTRA: NUOVO PROGETTO ==================== -->
-
-    <app-window *ngIf="activeSection === 'addrepo'"
-      title="Nuovo progetto"
-        path="{{team?.name}}> nuovo progetto"
-        [leftArrowEnabled]="false"
-        [rightArrowEnabled]="false"
-        (close)="activeSection=''">
-
-      <app-window-new-repo
-        [teamId]="team!.id"
-        (created)="loadTeam()">
-      </app-window-new-repo>
-
-    </app-window>
-
-    <!-- ==================== FINESTRA: CESTINO (REPOSITORY CANCELLATE) ==================== -->
-
-    <app-window *ngIf="activeSection === 'cestino'"
-      title="Cestino - {{team?.name}}"
-        path="{{team?.name}}> cestino"
-        [leftArrowEnabled]="false"
-        [rightArrowEnabled]="false"
-        (close)="activeSection=''">
-
-      <app-window-bin
-        [cancelledRepositories]="cancelledRepositories"
-        (repoSelected)="selectRepo($event)">
-      </app-window-bin>
-
-    </app-window>
-
-    <!-- ==================== FINESTRA: LISTA TASK DEL REPOSITORY ==================== -->
-
-    <app-window *ngIf="activeSection === 'repo' && selectedRepo"
-      [title]="selectedRepo!.name"
-      [path]="team?.name + ' > ' + selectedRepo!.name"
-      [leftArrowEnabled]="false"
-      [rightArrowEnabled]="!!selectedTask"
-      (close)="activeSection = ''"
-      (rightClick)="activeSection = 'task'">
-
-
-
-      <app-window-repo
-        [repo]="selectedRepo!"
-        [teamId]="team!.id"
-        [userUsername]="userUsername"
-        [userRole]="userRole"
-        (taskSelected)="selectTask($event)"
-        (results)="displayFilterResults($event)"
-        (createTask)="showCreateTaskPopup = true"
-        (showHistory)="activeSection='repoHistory'"
-        (cancelRepo)="showCancelRepoPopup=true">
-      </app-window-repo>
-
-    </app-window>
-    <app-popup-are-you-sure *ngIf="showCancelRepoPopup"
-      [message]="'Sei sicuro di voler cancellare questo progetto? Questa azione non è reversibile'"
-      (executeAction)="cancelRepository(selectedRepo!.id); showCancelRepoPopup=false"
-      (close)="showCancelRepoPopup=false">
-    </app-popup-are-you-sure>
-
-
-    <!-- ==================== FINESTRA: DETTAGLIO TASK ==================== -->
-
-    <app-window *ngIf="activeSection==='task' && selectedTask"
-      [title]="selectedTask!.name"
-      [path]="team?.name + ' > ' + selectedRepo?.name + ' > ' + selectedTask!.name"
-      [leftArrowEnabled]="true"
-      [rightArrowEnabled]="false"
-      [titlebarClass]="'difficulty-' + selectedTask!.difficulty"
-      (close)="activeSection = 'repo'"
-      (leftClick)="activeSection = 'repo'">
-
-      <app-window-task-details
-        [selectedTask]="selectedTask!"
-        [teamId]="team!.id"
-        [userRole]="userRole"
-        [userUsername]="userUsername"
-        [repoUrl]="selectedRepo?.url"
-        [repoCancelled]="selectedRepo?.status === 'CANCELLED'"
-        (reload)="loadTeam()">
-      </app-window-task-details>
-    </app-window>
-
-    <!-- ===================FINESTRA: RISULTATI DI RICERCA DEI TASK ================ -->
-    <app-window *ngIf="activeSection==='search'"
-      title="Search results"
-      [path]="team?.name + ' > ' + selectedRepo?.name + ' > Risultati della ricerca'"
-      [leftArrowEnabled]="true"
-      [rightArrowEnabled]="false"
-      (close)="activeSection = 'repo'"
-      (leftClick)="activeSection = 'repo'">
-
-      <div>
-        <div class="search-result">
-          <img src="icons/w98_search_laptop_1.ico">
-          <span>{{filterResults.length}} task trovati</span>
-        </div>
-        <div *ngIf="filterResults.length===0" class="search-empty">Nessun risultato trovato...</div>
-        <div class="task-grid">
-            <app-task-card
-              *ngFor="let task of filterResults"
-              [task]="task"
-              (selectedTask)="selectTask($event)">
-            </app-task-card>
-        </div>
-      </div>
-    </app-window>
-
-    <!-- ==================== FINESTRA: HISTORY DEI TASK DI UNA REPOSITORY ==================== -->
-    <app-window *ngIf="activeSection==='repoHistory'"
-      [title]="'Storia del repository ' + selectedRepo?.name"
-      [path]="team?.name + ' > ' + selectedRepo?.name + ' > history'"
-      [leftArrowEnabled]="true"
-      [rightArrowEnabled]="false"
-      (close)="activeSection = 'repo'"
-      (leftClick)="activeSection = 'repo'">
-
-      <app-window-history type="repo" [teamId]="team!.id" [repoId]="selectedRepo!.id"></app-window-history>
-    </app-window>
-
-    <!-- ==================== FINESTRA: HISTORY DEL TEAM ==================== -->
-    <app-window *ngIf="activeSection==='history'"
-      title="Team history"
-      [path]="team?.name + ' > Team history'"
-      [leftArrowEnabled]="false"
-      [rightArrowEnabled]="false"
-      (close)="activeSection = ''">
-      <app-window-history #hist type="team" [teamId]="team!.id" (loaded)="onHistoryLoaded()"></app-window-history>
-      <div slot="footer" class="history-pagination">
-        <button [disabled]="hist.historyPage === 0" (click)="hist.prevPage()">‹</button>
-        <span>{{ hist.historyPage + 1 }} / {{ hist.historyTotalPages }}</span>
-        <button [disabled]="hist.historyPage >= hist.historyTotalPages - 1" (click)="hist.nextPage()">›</button>
-      </div>
-    </app-window>
     </div>
-
-  <!-- ==================== POPUP: AGGIUNGI MEMBRO ==================== -->
-
-  <div *ngIf="showAddMemberPopup" class="add-member-popup">
-    <app-popup-add-member
-      [teamId]="team!.id"
-      (memberAdded)="showAddMemberPopup = false; loadTeam()"
-      (undo)="showAddMemberPopup = false">
-    </app-popup-add-member>
-  </div>
-
-  <!-- ==================== POPUP: CREA TASK ==================== -->
-
-  <div *ngIf="showCreateTaskPopup" class="add-member-popup">
-    <app-popup-create-task
-      [teamId]="team!.id"
-      [repoId]="selectedRepo!.id"
-      [repoName]="selectedRepo!.name"
-      (created)="showCreateTaskPopup = false; loadTeam()"
-      (undo)="showCreateTaskPopup = false">
-    </app-popup-create-task>
-  </div>
 
 </div>

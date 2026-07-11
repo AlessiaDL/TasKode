@@ -36,11 +36,15 @@
   font-family: 'W95FA', monospace;
   font-size: var(--icon-font-size);
   color: #1a0a1a;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
   width: 100%;
-
   line-height: 1.2;
-  display: var(--icon-label-display);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .search-empty {

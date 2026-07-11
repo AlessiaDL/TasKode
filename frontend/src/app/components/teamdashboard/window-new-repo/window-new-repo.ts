@@ -18,7 +18,7 @@ import {PopupAreYouSure} from '../popup-are-you-sure/popup-are-you-sure';
 })
 export class WindowNewRepo {
   @Input() teamId!: number;
-  @Output() created = new EventEmitter<void>();
+  @Output() created = new EventEmitter<string>();
   newRepo={name:'',URL:''};
   teamService=inject(TeamService);
   toastr=inject(ToastrService);
@@ -34,11 +34,12 @@ export class WindowNewRepo {
   }
 
   creaRepo(){
+    const createdUrl = this.newRepo.URL;
     this.teamService.addRepository(this.teamId,this.newRepo?.name,this.newRepo?.URL).subscribe({
       next: () => {
         this.toastr.success(`Progetto "${this.newRepo.name}" creato con successo`);
         this.newRepo={name:'',URL:''};
-        this.created.emit();
+        this.created.emit(createdUrl);
         this.cdr.detectChanges();
       }
     });

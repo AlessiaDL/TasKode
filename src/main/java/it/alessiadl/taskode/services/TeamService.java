@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 import static it.alessiadl.taskode.entities.enumerations.Status.CANCELLED;
 
@@ -61,8 +62,14 @@ public class TeamService {
                 .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
         publishTeamEvent(HistoryAction.MEMBER_ADDED, teamId, "keycloakId=" + keycloakId);
         Team team=teamRepository.getReferenceById(teamId);
-        if(teamMemberRepository.existsByTeamAndUser(team,user))
-            throw new MemberAlreadyExistsException("ERROR_MEMBER_ALREADY_IN_TEAM");
+        Optional<TeamMember> existing = teamMemberRepository.findByUserAndTeam(user, team);
+        if(existing.isPresent()){
+            TeamMember member = existing.get();
+            if(member.getRole() != Role.REMOVED)
+                throw new MemberAlreadyExistsException("ERROR_MEMBER_ALREADY_IN_TEAM");
+            member.setRole(Role.PENDING);
+            return;
+        }
         TeamMember member=new TeamMember();
         member.setUser(user);
         member.setTeam(team);
@@ -73,11 +80,8 @@ public class TeamService {
     public void removeMember(int teamId, String keycloakId){
         publishTeamEvent(HistoryAction.MEMBER_REMOVED, teamId, "keycloakId=" + keycloakId);
         TeamMember member = validateMember(teamId, keycloakId);
-        // problema di persistenza: se facessi remove da teamMember rimarrebbe nel contesto l'entità caricata all'interno di team. vedasi documentazione "orphan removal" a riguardo
-        Team team = teamRepository.findById(teamId)
-                .orElseThrow(() -> new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
-        team.getMembers().remove(member);
-        teamRepository.save(team);
+        member.setRole(Role.REMOVED);
+        teamMemberRepository.save(member);
     }
 
     @Transactional
@@ -153,7 +157,7 @@ public class TeamService {
         String keycloakId = SecurityUtils.getUserKeycloakId();
         User user = userRepository.findByKeycloakId(keycloakId)
                 .orElseThrow(()->new UserNotFoundException("ERROR_USER_NOT_FOUND"));
-        return teamMemberRepository.findByUserAndRoleNot(user, Role.PENDING);
+        return teamMemberRepository.findByUserAndRoleNotIn(user, List.of(Role.PENDING, Role.REMOVED));
     }
 
     private void publishTeamEvent(HistoryAction action, int teamId, String details){

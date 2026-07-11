@@ -5,5 +5,6 @@ public enum Role {
     OWNER,
     PROJECT_MANAGER,
     DEV_SENIOR,
-    DEV_JUNIOR
+    DEV_JUNIOR,
+    REMOVED
 }

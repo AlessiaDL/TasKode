@@ -28,7 +28,7 @@ public class TeamSecurity {
         Optional<TeamMember> memberOp= teamMemberRepository.findByUserKeycloakIdAndTeam(keycloakId, task.getRepository().getTeam());
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
-        if(member.getRole()==Role.PENDING) return false;
+        if(member.getRole()==Role.PENDING || member.getRole()==Role.REMOVED) return false;
         if (task.getDifficulty() == Difficulty.MEDIUM || task.getDifficulty() == Difficulty.HARD)
             return member.getRole() != Role.DEV_JUNIOR;
         return true;
@@ -42,7 +42,7 @@ public class TeamSecurity {
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
-        return role != Role.DEV_JUNIOR && role!=Role.DEV_SENIOR && role != Role.PENDING;
+        return role != Role.DEV_JUNIOR && role!=Role.DEV_SENIOR && role != Role.PENDING && role != Role.REMOVED;
     }
 
     public boolean isOwnerSeniorPM(int teamId) {
@@ -53,7 +53,7 @@ public class TeamSecurity {
         if (!memberOp.isPresent()) return false;
         TeamMember member=memberOp.get();
         Role role = member.getRole();
-        return role != Role.DEV_JUNIOR && role != Role.PENDING;
+        return role != Role.DEV_JUNIOR && role != Role.PENDING && role != Role.REMOVED;
     }
 
 
@@ -74,6 +74,8 @@ public class TeamSecurity {
         Optional<Team> teamOp = teamRepository.findById(teamId);
         if (teamOp.isEmpty()) return false;
         Optional<TeamMember> memberOp=teamMemberRepository.findByUserKeycloakIdAndTeam(keycloakId,teamOp.get());
-        return memberOp.isPresent() && memberOp.get().getRole()!=Role.PENDING;
+        if (!memberOp.isPresent()) return false;
+        Role role = memberOp.get().getRole();
+        return role != Role.PENDING && role != Role.REMOVED;
     }
 }

@@ -59,4 +59,12 @@ export class Landing implements OnInit {
   login() {
     this.keycloak.login({ redirectUri: window.location.origin + '/dashboard' });
   }
+
+  register() {
+    this.keycloak.register({ redirectUri: window.location.origin + '/dashboard' });
+  }
+
+  trackByIndex(index: number) {
+    return index;
+  }
 }

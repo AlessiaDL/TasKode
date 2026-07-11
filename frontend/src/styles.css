@@ -53,7 +53,7 @@
   --content-left: 21vw;
   --icon-min-size: 70px;
   --icon-label-display: block;
-  --icon-font-size: clamp(10px, 1.5vw, 20px);
+  --icon-font-size: clamp(10px, 1.3vw, 18px);
 }
 
 @media screen and (min-width: 1440px) {

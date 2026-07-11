@@ -95,6 +95,8 @@
 .path {
   font-family: 'W95FA', monospace;
   font-size: 1.8vh;
+  min-height: 3.5vh;
+  line-height: 3.5vh;
   color: #1a0a1a;
   white-space: nowrap;
   overflow: hidden;
@@ -127,6 +129,7 @@
   background: #c8c8c8;
 }
 
+.leftarrow.disabled,
 .rightarrow.disabled {
   opacity: 0.4;
   cursor: default;

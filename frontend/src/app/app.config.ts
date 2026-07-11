@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {provideToastr, Toast, ToastNoAnimation} from 'ngx-toastr';
 
@@ -24,7 +24,7 @@ const urlCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withRouterConfig({ paramsInheritanceStrategy: 'always' })),
     provideKeycloak({
       config: {
         url: 'http://localhost:8080',

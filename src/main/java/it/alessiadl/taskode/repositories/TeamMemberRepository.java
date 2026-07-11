@@ -32,7 +32,7 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember,Integer> 
 
 
     List<TeamMember> findByUserUsernameAndRole(String username, Role role);
-    List<TeamMember> findByUserAndRoleNot(User user, Role role);
+    List<TeamMember> findByUserAndRoleNotIn(User user, List<Role> roles);
 
     boolean existsByTeamAndUser(Team team, User user);
 }
