@@ -144,7 +144,7 @@ public class TeamService {
         repository.setStatus(RepoStatus.CANCELLED);
         repoRepository.save(repository);
 
-        for(Task task : repository.getTasks()){
+        for(Task task : taskRepository.findByRepositoryId(repoId)){
             if(task.getStatus()!= CANCELLED && task.getStatus()!= Status.COMPLETED){
                 task.setStatus(CANCELLED);
                 taskRepository.save(task);

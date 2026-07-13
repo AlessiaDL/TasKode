@@ -23,7 +23,9 @@ public interface TaskRepository extends JpaRepository<Task,Integer>, JpaSpecific
     @Transactional //serve per teamsecurity
     Optional<Task> findById(int id);
 
-    List<Task> findByAssignedToUserIdAndStatusIn(int userId, List<Status> statuses);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Task> findByRepositoryId(int repoId);
+
     List<Task> findByAssignedToUserKeycloakIdAndStatusIn(String userId, List<Status> statuses);
 
     List<Task> findByRepositoryIdAndStatusIn(int repoId, List<Status> statuses);
