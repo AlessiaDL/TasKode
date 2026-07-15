@@ -11,18 +11,43 @@
 .confirm-popup {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 1vh;
-  width: clamp(240px, 28vw, 420px);
+  align-items: stretch;
+  width: clamp(320px, 36vw, 560px);
+  box-sizing: border-box;
   background: #c0c0c0;
   border: 3px solid;
   border-color: #ffffff #5a5a5a #5a5a5a #ffffff;
   outline: 1px solid #000;
-  padding: 1.2vh 1.5vw;
   font-family: 'W95FA', monospace;
   font-size: clamp(20px, 3vh, 28px);
   color: #1a0a1a;
+  animation: popup-pop-in 0.13s linear 0s 1 normal forwards;
+}
+
+.confirm-popup .win-titlebar {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.confirm-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1vh;
+  padding: 1.6vh 1.8vw;
+}
+
+@keyframes popup-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .form-actions {

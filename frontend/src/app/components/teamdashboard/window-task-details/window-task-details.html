@@ -10,7 +10,7 @@
       <div class="detail-panel-title">Generale</div>
       <div class="detail-row">
         <span class="detail-label">Stato</span>
-        <span class="detail-badge" [ngClass]="'status-badge-' + selectedTask.status">{{selectedTask.status}}</span>
+        <span class="detail-badge" [ngClass]="'status-badge-' + selectedTask.status">{{statusLabel(selectedTask.status)}}</span>
       </div>
       <div class="detail-row">
         <span class="detail-label">Creato il</span>

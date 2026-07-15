@@ -13,14 +13,6 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
-  getAll(page: number, size: number): Observable<any> {
-    return this.http.get(`${this.baseUrl}?page=${page}&size=${size}`);
-  }
-
-  getById(id: number): Observable<User> {
-    return this.http.get<User>(`${this.baseUrl}/${id}`);
-  }
-
   syncMe(): Observable<User> {
     return this.http.get<User>(`${this.baseUrl}/me`);
   }

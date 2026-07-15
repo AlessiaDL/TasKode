@@ -1,10 +1,18 @@
 <div class="confirm-overlay">
   <div class="confirm-popup">
-    <span>{{ message }}</span>
-    <ng-content></ng-content>
-    <div class="form-actions">
-      <button class="win-btn add-member-btn" (click)="executeAction.emit()">Sì</button>
-      <button class="win-btn add-member-btn" (click)="close.emit()">No</button>
+    <div class="win-titlebar">
+      <span class="win-title">Conferma</span>
+      <div class="win-controls">
+        <button class="win-btn win-close-btn" (click)="close.emit()">✕</button>
+      </div>
+    </div>
+    <div class="confirm-body">
+      <span>{{ message }}</span>
+      <ng-content></ng-content>
+      <div class="form-actions">
+        <button class="win-btn add-member-btn" (click)="executeAction.emit()">Sì</button>
+        <button class="win-btn add-member-btn" (click)="close.emit()">No</button>
+      </div>
     </div>
   </div>
 </div>

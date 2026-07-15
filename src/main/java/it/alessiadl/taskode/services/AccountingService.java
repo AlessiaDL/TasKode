@@ -3,7 +3,6 @@ package it.alessiadl.taskode.services;
 import it.alessiadl.taskode.entities.User;
 import it.alessiadl.taskode.repositories.UserRepository;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
-import it.alessiadl.taskode.support.exceptions.UserNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,18 +34,7 @@ public class AccountingService {
     }
 
     @Transactional(readOnly = true)
-    public Page<User> getAllUsers(Pageable pageable) {
-        return userRepository.findAll(pageable);
-    }
-
-    @Transactional(readOnly = true)
     public Page<User> searchByUsername(String username, Pageable pageable) {
         return userRepository.findByUsernameContaining(username, pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public User getUserByKeycloakId(String keycloakId){
-        return userRepository.findByKeycloakId(keycloakId)
-            .orElseThrow(()->new UserNotFoundException("ERROR_USER_NOT_FOUND"));
     }
 }

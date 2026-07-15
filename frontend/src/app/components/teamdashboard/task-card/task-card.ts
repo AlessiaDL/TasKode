@@ -18,4 +18,8 @@ export class TaskCard {
     const cut = desc.lastIndexOf(' ', 60);
     return desc.substring(0, cut > 0 ? cut : 60) + '...';
   }
+
+  get statusLabel(): string {
+    return ({ TO_DO: 'DA FARE', IN_PROGRESS: 'IN CORSO', REVIEW: 'IN REVISIONE', COMPLETED: 'COMPLETATO', CANCELLED: 'CANCELLATO' } as any)[this.task.status] ?? this.task.status;
+  }
 }

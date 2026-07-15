@@ -13,6 +13,7 @@ import { RepoSection } from './components/teamdashboard/wrapper/repo-section/rep
 import { RepoTaskSection } from './components/teamdashboard/wrapper/repo-task-section/repo-task-section';
 import { RepoHistorySection } from './components/teamdashboard/wrapper/repo-history-section/repo-history-section';
 import { RepoSearchSection } from './components/teamdashboard/wrapper/repo-search-section/repo-search-section';
+import { NotFound } from './components/not-found/not-found';
 
 const authGuard: CanActivateFn = () => {
   const keycloak = inject(Keycloak);
@@ -46,5 +47,6 @@ export const routes: Routes = [
         ]
       }
     ]
-  }
+  },
+  { path: '**', component: NotFound }
 ];

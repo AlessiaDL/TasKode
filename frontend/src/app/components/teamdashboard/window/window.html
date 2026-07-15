@@ -19,7 +19,9 @@
 </div>
 
 <div class="win-body">
-  <ng-content></ng-content>
+  <div class="win-content" *ngIf="!loading">
+    <ng-content></ng-content>
+  </div>
 </div>
 <ng-content select="[slot='footer']"></ng-content>
 </div>

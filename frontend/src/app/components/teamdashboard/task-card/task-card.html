@@ -4,6 +4,6 @@
 </div>
 <span class="task-duedate"><img src="icons/w98_calendar.ico">{{task.dueDate || '—'}}</span>
 <div class="task-desc">{{shortDescription}}</div>
-<span class="task-status" [ngClass]="'status-' + task.status">{{task.status}}</span>
+<span class="task-status" [ngClass]="'status-' + task.status">{{statusLabel}}</span>
   <span class="task-assigned-to">assegnato a: {{task?.assignedTo?.user?.username || '—'}}</span>
 </div>

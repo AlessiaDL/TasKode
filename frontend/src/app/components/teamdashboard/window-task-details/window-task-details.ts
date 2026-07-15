@@ -62,4 +62,8 @@ export class WindowTaskDetails {
   difficultyLabel(d: string): string {
     return ({ EASY: 'Facile', MEDIUM: 'Media', HARD: 'Difficile' } as any)[d] ?? d;
   }
+
+  statusLabel(s: string): string {
+    return ({ TO_DO: 'DA FARE', IN_PROGRESS: 'IN CORSO', REVIEW: 'IN REVISIONE', COMPLETED: 'COMPLETATO', CANCELLED: 'CANCELLATO' } as any)[s] ?? s;
+  }
 }

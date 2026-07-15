@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,27 +29,14 @@ public class AccountingController {
         return new ResponseEntity<>(user, HttpStatus.OK);
     }
 
-    @GetMapping
-    public ResponseEntity<Page<User>> getAll(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        Page<User> users = accountingService.getAllUsers(PageRequest.of(page, size));
-        return new ResponseEntity<>(users, HttpStatus.OK);
-    }
-
     @GetMapping("/search")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<User>> searchByUsername(
             @RequestParam String username,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Page<User> result = accountingService.searchByUsername(username, PageRequest.of(page, size));
         return new ResponseEntity<>(result, HttpStatus.OK);
-    }
-
-    @GetMapping("/{keycloakId}")
-    public ResponseEntity<User> getUserByKeycloakId(@PathVariable String keycloakId) {
-            User user = accountingService.getUserByKeycloakId(keycloakId);
-            return new ResponseEntity<>(user, HttpStatus.OK);
     }
 
     @GetMapping("/me/tasks/active")

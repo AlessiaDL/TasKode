@@ -28,11 +28,11 @@ public class Team {
     @Column(name="name",nullable=false,length=50)
     private String name;
 
-    @OneToMany(mappedBy = "team",cascade=CascadeType.ALL,orphanRemoval=true,fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "team",cascade=CascadeType.ALL,orphanRemoval=true)
     @JsonIgnoreProperties({"team"})
     private List<TeamMember> members;
 
-    @OneToMany(mappedBy="team",cascade=CascadeType.ALL,orphanRemoval=true,fetch = FetchType.EAGER)
+    @OneToMany(mappedBy="team",cascade=CascadeType.ALL,orphanRemoval=true)
     @JsonIgnoreProperties({"team"})
     private List<Repo> repositories;
 }
