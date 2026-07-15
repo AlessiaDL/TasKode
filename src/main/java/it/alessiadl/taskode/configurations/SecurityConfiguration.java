@@ -33,7 +33,6 @@ public class SecurityConfiguration {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/check/simple").permitAll()
-                        .requestMatchers("/users/register").permitAll()
                         .anyRequest().authenticated()
                 );
         http.oauth2ResourceServer(oauth2 -> oauth2

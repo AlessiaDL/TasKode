@@ -13,4 +13,7 @@ import java.util.Optional;
 public interface TeamRepository extends JpaRepository<Team,Integer> {
     Optional<Team> findById(int id);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Team> findByIdEquals(int id);
+
 }

@@ -6,6 +6,13 @@
   background-image: url('/images/wallpaper.jpg');
   background-size: cover;
   background-position: center;
+  --taskbar-height: 4vh;
+}
+
+@media screen and (max-width: 767px) {
+  :host {
+    --taskbar-height: 6vh;
+  }
 }
 
 .overlay{
@@ -22,7 +29,7 @@
   position: fixed;
   left: 0;
   top: 0;
-  bottom: 0;
+  bottom: var(--taskbar-height);
   width: var(--desktop-width);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--icon-min-size), 1fr));
@@ -90,8 +97,96 @@
   left: var(--content-left);
   top: 2vh;
   right: 2vw;
-  bottom: 2vh;
+  bottom: calc(var(--taskbar-height) + 2vh);
   box-sizing: border-box;
+}
+
+/* TASKBAR  */
+
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--taskbar-height);
+  box-sizing: border-box;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  color: #1a0a1a;
+  padding: 0 0.8vw;
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+}
+
+.taskbar-start {
+  width: auto;
+  height: auto;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(10px, 1.6vh, 16px);
+  padding: 0.4vh 0.8vw;
+  border-color: #ffffff;
+  flex-shrink: 0;
+}
+
+.taskbar-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6vw;
+  white-space: nowrap;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+
+.taskbar-team {
+  font-family: 'W95FA', monospace;
+  font-size: clamp(11px, 1.8vh, 18px);
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.taskbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  flex-shrink: 0;
+}
+
+.taskbar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.3vw;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(10px, 1.6vh, 16px);
+  color: #1a0a1a;
+  text-decoration: none;
+}
+
+.taskbar-link:hover {
+  color: #8b3a6b;
+}
+
+.taskbar-github-icon {
+  flex-shrink: 0;
+}
+
+.taskbar-logout {
+  width: auto;
+  height: auto;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(10px, 1.6vh, 16px);
+  padding: 0.4vh 0.8vw;
+  border-color: #ffffff;
+  gap: 0.3vw;
+}
+
+.taskbar-logout-icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
 }
 
 .create-task-form {

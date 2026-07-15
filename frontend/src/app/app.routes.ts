@@ -8,6 +8,7 @@ import { TeamMembers } from './components/teamdashboard/team-members/team-member
 import { TeamHistorySection } from './components/teamdashboard/wrapper/team-history-section/team-history-section';
 import { TeamAddRepoSection } from './components/teamdashboard/wrapper/team-addrepo-section/team-addrepo-section';
 import { TeamBinSection } from './components/teamdashboard/wrapper/team-bin-section/team-bin-section';
+import { WindowHelp } from './components/teamdashboard/window-help/window-help';
 import { RepoSection } from './components/teamdashboard/wrapper/repo-section/repo-section';
 import { RepoTaskSection } from './components/teamdashboard/wrapper/repo-task-section/repo-task-section';
 import { RepoHistorySection } from './components/teamdashboard/wrapper/repo-history-section/repo-history-section';
@@ -34,6 +35,7 @@ export const routes: Routes = [
       { path: 'history', component: TeamHistorySection },
       { path: 'addrepo', component: TeamAddRepoSection },
       { path: 'cestino', component: TeamBinSection },
+      { path: 'guida', component: WindowHelp },
       {
         path: 'repo/:repoId',
         children: [

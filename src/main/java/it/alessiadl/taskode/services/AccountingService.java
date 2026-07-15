@@ -3,7 +3,6 @@ package it.alessiadl.taskode.services;
 import it.alessiadl.taskode.entities.User;
 import it.alessiadl.taskode.repositories.UserRepository;
 import it.alessiadl.taskode.support.authentication.SecurityUtils;
-import it.alessiadl.taskode.support.exceptions.MailUserAlreadyExistsException;
 import it.alessiadl.taskode.support.exceptions.UserNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,14 +16,6 @@ public class AccountingService {
     @Autowired
     private UserRepository userRepository;
 
-    //DA RIVEDERE
-    @Transactional
-    public User registerUser(User user) throws MailUserAlreadyExistsException {
-        if ( userRepository.existsByEmail(user.getEmail()) ) {
-            throw new MailUserAlreadyExistsException("Email già registrata");
-        }
-        return userRepository.save(user);
-    }
 
     @Transactional
     public User syncUser() {

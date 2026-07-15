@@ -10,8 +10,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,11 +20,14 @@ import java.util.Optional;
 public interface TaskRepository extends JpaRepository<Task,Integer>, JpaSpecificationExecutor<Task> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Transactional //serve per teamsecurity
-    Optional<Task> findById(int id);
+    @Query("SELECT t FROM Task t WHERE t.id = :id")
+    Optional<Task> findByIdWithLock(@Param("id") int id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Task> findByRepositoryId(int repoId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Task> findByAssignedToAndStatusIn(TeamMember assignedTo, List<Status> statuses);
 
     List<Task> findByAssignedToUserKeycloakIdAndStatusIn(String userId, List<Status> statuses);
 

@@ -4,7 +4,6 @@ import it.alessiadl.taskode.entities.Task;
 import it.alessiadl.taskode.entities.User;
 import it.alessiadl.taskode.services.AccountingService;
 import it.alessiadl.taskode.services.TaskService;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,12 +21,6 @@ public class AccountingController {
     @Autowired
     private TaskService taskService;
 
-
-    @PostMapping("/register")
-    public ResponseEntity<User> create(@RequestBody @Valid User user) {
-            User added = accountingService.registerUser(user);
-            return new ResponseEntity<>(added, HttpStatus.CREATED);
-    }
 
     @GetMapping("/me")
     public ResponseEntity<User> syncMe() {

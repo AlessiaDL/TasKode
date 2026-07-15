@@ -2,6 +2,7 @@ package it.alessiadl.taskode.support;
 
 import it.alessiadl.taskode.support.exceptions.*;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -16,6 +17,7 @@ public class GlobalExceptionHandler {
                         RepoNotInTeamException.class,
                         TaskNotInReviewException.class,
                         TaskNotAssignedException.class,
+                        InvalidRoleChangeException.class,
                         MethodArgumentNotValidException.class})
     public ResponseEntity<ResponseMessage> handleBadRequest(Exception e){
         return ResponseEntity
@@ -50,8 +52,7 @@ public class GlobalExceptionHandler {
     }
 
     //409 CONFLICT
-    @ExceptionHandler({MailUserAlreadyExistsException.class,
-            MemberAlreadyExistsException.class,
+    @ExceptionHandler({MemberAlreadyExistsException.class,
             RepoCancelledException.class,
             RepoUrlAlreadyExistsException.class,
             TaskAlreadyAssignedException.class,
@@ -61,6 +62,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(new ResponseMessage(e.getMessage()));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ResponseMessage> handleDataIntegrityViolation(DataIntegrityViolationException e){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new ResponseMessage("ERROR_DUPLICATE_RESOURCE"));
     }
 
     //500 HANDLER GENERICO

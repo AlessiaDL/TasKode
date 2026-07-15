@@ -29,10 +29,6 @@ export class UserService {
     return this.http.get(`${this.baseUrl}/search?username=${username}&page=${page}&size=${size}`);
   }
 
-  register(user: {username: string, email: string, password: string}): Observable<any> {
-    return this.http.post(`${this.baseUrl}/register`, user);
-  }
-
   getActiveTasks(): Observable<Task[]>{
     return this.http.get<Task[]>(`${this.baseUrl}/me/tasks/active`)
   }

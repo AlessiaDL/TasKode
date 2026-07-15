@@ -34,6 +34,8 @@ public class TeamService {
     private RepoRepository repoRepository;
     @Autowired
     private ApplicationEventPublisher eventPublisher;
+    @Autowired
+    private TeamMemberService teamMemberService;
 
     @Transactional
     public Team createTeam(String name){
@@ -62,7 +64,7 @@ public class TeamService {
                 .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
         publishTeamEvent(HistoryAction.MEMBER_ADDED, teamId, "keycloakId=" + keycloakId);
         Team team=teamRepository.getReferenceById(teamId);
-        Optional<TeamMember> existing = teamMemberRepository.findByUserAndTeam(user, team);
+        Optional<TeamMember> existing = teamMemberRepository.findByUserKeycloakIdAndTeamWithLock(keycloakId, team);
         if(existing.isPresent()){
             TeamMember member = existing.get();
             if(member.getRole() != Role.REMOVED)
@@ -79,15 +81,30 @@ public class TeamService {
     @Transactional
     public void removeMember(int teamId, String keycloakId){
         publishTeamEvent(HistoryAction.MEMBER_REMOVED, teamId, "keycloakId=" + keycloakId);
-        TeamMember member = validateMember(teamId, keycloakId);
+        TeamMember member = teamMemberService.validateMember(teamId, keycloakId);
         member.setRole(Role.REMOVED);
         teamMemberRepository.save(member);
+
+        List<Task> activeTasks = taskRepository.findByAssignedToAndStatusIn(
+                member, List.of(Status.TO_DO, Status.IN_PROGRESS, Status.REVIEW));
+        for(Task task : activeTasks){
+            task.setAssignedTo(null);
+            task.setStatus(Status.TO_DO);
+            taskRepository.save(task);
+        }
     }
+
+
 
     @Transactional
     public void changeMemberRole(int teamId, String keycloakId, Role role){
         publishTeamEvent(HistoryAction.MEMBER_ROLE_CHANGED, teamId, "keycloakId=" + keycloakId + " role=" + role.name());
-        TeamMember member=validateMember(teamId, keycloakId);
+        List<Role> assignableRoles = List.of(Role.PROJECT_MANAGER, Role.DEV_SENIOR, Role.DEV_JUNIOR);
+        if(!assignableRoles.contains(role))
+            throw new InvalidRoleChangeException("ERROR_ROLE_NOT_ASSIGNABLE");
+        TeamMember member=teamMemberService.validateMember(teamId, keycloakId);
+        if(!assignableRoles.contains(member.getRole()))
+            throw new InvalidRoleChangeException("ERROR_MEMBER_ROLE_NOT_CHANGEABLE");
         member.setRole(role);
         teamMemberRepository.save(member);
     }
@@ -103,6 +120,8 @@ public class TeamService {
     @Transactional
     public void addRepository(int teamId, String repoName, String repoURL){
         publishTeamEvent(HistoryAction.REPO_ADDED, teamId, repoURL);
+        Team team = teamRepository.findByIdEquals(teamId)
+                .orElseThrow(() -> new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
         if (repoRepository.existsByUrl(repoURL)) {
             throw new RepoUrlAlreadyExistsException("ERROR_REPO_URL_ALREADY_EXISTS");
         }
@@ -110,7 +129,6 @@ public class TeamService {
 
         repository.setName(repoName);
         repository.setUrl(repoURL);
-        Team team=teamRepository.getReferenceById(teamId);
         repository.setTeam(team);
         repository.setStatus(RepoStatus.ACTIVE);
 
@@ -126,13 +144,9 @@ public class TeamService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public TeamMember validateMember(int teamId, String keycloakId){
-        User user = userRepository.findByKeycloakId(keycloakId)
-                .orElseThrow(() -> new UserNotFoundException("ERROR_USER_NOT_FOUND"));
-        Team team = teamRepository.findById(teamId)
-                .orElseThrow(() -> new TeamNotFoundException("ERROR_TEAM_NOT_FOUND"));
-        return teamMemberRepository.findByUserAndTeam(user,team)
-                .orElseThrow(() -> new MemberNotFoundException("ERROR_NOT_MEMBER"));
+    public void isRepoActive(Repo repo){
+        if(repo.getStatus() == RepoStatus.CANCELLED)
+            throw new RepoCancelledException("ERROR_REPOSITORY_CANCELLED");
     }
 
     @Transactional

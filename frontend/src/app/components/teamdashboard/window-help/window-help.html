@@ -1,0 +1,74 @@
+<app-window
+  title="Guida"
+  path="Guida"
+  [leftArrowEnabled]="false"
+  [rightArrowEnabled]="false"
+  (close)="close()">
+
+  <div class="help-body">
+
+    <p class="help-repo-link">
+      <img src="icons/w98_pcx.ico" class="help-icon">
+      Il codice sorgente di TasKode è su
+      <a href="https://github.com/AlessiaDL/TasKode" target="_blank">github.com/AlessiaDL/TasKode</a>
+    </p>
+
+    <section class="help-section help-section-desktop">
+      <h3><img src="icons/w95_4.ico" class="help-icon">Il desktop</h3>
+      <p>
+        Appena entri in un team ti trovi davanti a un desktop pieno di icone, una per ogni progetto attivo:
+        cliccale per aprirle. Le altre icone ti portano alle sezioni del team:
+        <img src="icons/w98_address_book_users.ico" class="help-icon-inline"><b>Membri</b> mostra le persone del team,
+        <img src="icons/w95_25.ico" class="help-icon-inline"><b>Storia</b> la cronologia di tutto quello che è successo,
+        <img src="icons/w98_rename.ico" class="help-icon-inline"><b>Nuovo progetto</b> serve a collegare un repository,
+        e <img src="icons/w98_recycle_bin_full.ico" class="help-icon-inline"><b>Cestino</b> raccoglie i progetti cancellati senza buttarli via davvero.
+        Da qualunque finestra, il tasto ✕ in alto a destra ti riporta al desktop, che si aggiorna da solo.
+      </p>
+    </section>
+
+    <section class="help-section help-section-project">
+      <h3><img src="icons/w2k_wmp_15.ico" class="help-icon">Dentro un progetto</h3>
+      <p>
+        Aprendo un progetto trovi la barra delle azioni rapide:
+        <img src="icons/w2k_wmp_15.ico" class="help-icon-inline"><b>Nuovo task</b> per crearne uno (riservato a Owner, Project Manager e Dev Senior),
+        <img src="icons/w98_time_and_date.ico" class="help-icon-inline"><b>Storico</b> per la cronologia del progetto,
+        e <img src="icons/w98_recycle_bin_full.ico" class="help-icon-inline"><b>Cancella progetto</b> per spostarlo nel Cestino (Owner e Project Manager).
+        Poco sotto c'è il filtro di ricerca, con cui puoi cercare i task per nome, priorità, difficoltà, stato, un intervallo di date o giorni alla scadenza.
+        I task sono divisi in tre elenchi apribili — <b>I miei task</b>, <b>Tutti i task</b> e <b>Completati e cancellati</b> — e ognuno ricorda se lo avevi lasciato aperto.
+        Clicca su un task per aprirne il dettaglio.
+      </p>
+    </section>
+
+    <section class="help-section help-section-task">
+      <h3><img src="icons/w95_29.ico" class="help-icon">Il ciclo di vita di un task</h3>
+      <p>
+        Un task nasce <b>Da fare</b>, poi passa a <b>In corso</b>, <b>In revisione</b> e infine <b>Completato</b> —
+        oppure viene <b>Cancellato</b> in qualsiasi momento da chi ne ha il permesso.
+      </p>
+      <p>
+        <img src="icons/w95_29.ico" class="help-icon-inline"><b>Accetta</b> lo può cliccare chiunque, finché il task non è assegnato a nessuno.
+        <img src="icons/w98_address_book_pad_users.ico" class="help-icon-inline"><b>Manda in review</b> è riservato a chi lo ha in carico, mentre è "In corso".
+        <img src="icons/w98_check.ico" class="help-icon-inline"><b>Accetta review</b> e
+        <img src="icons/w98_media_player_stream_no.ico" class="help-icon-inline"><b>Rifiuta review</b> (che lo rimanda in carico all'assegnatario) sono azioni di Owner, Project Manager e Dev Senior, mentre il task è "In revisione".
+        <img src="icons/w95_33.ico" class="help-icon-inline"><b>Cancella task</b> è per Owner e Project Manager, sempre tranne quando il task è già completato o cancellato.
+        Se il progetto è stato cancellato, il task diventa di sola consultazione e questi pulsanti spariscono.
+      </p>
+    </section>
+
+    <section class="help-section help-section-members">
+      <h3><img src="icons/w98_address_book_users.ico" class="help-icon">Membri e ruoli</h3>
+      <p>
+        Nella finestra <b>Membri</b> vedi tutte le persone del team. Solo l'<b>Owner</b> può aggiungere qualcuno
+        (cercandolo per username), cambiargli ruolo o rimuoverlo dal team — con conferma prima di procedere.
+        Un membro appena invitato ha l'icona a
+        <img src="icons/w98_envelope_closed.ico" class="help-icon-inline">busta chiusa, finché non accetta l'invito.
+      </p>
+      <p>
+        L'<b>Owner</b> gestisce tutto il team; il <b>Project Manager</b> crea e cancella task e progetti e gestisce le review;
+        il <b>Dev Senior</b> fa lo stesso sulle review e crea task, oltre a lavorarci; il <b>Dev Junior</b> accetta e porta avanti i task assegnati.
+      </p>
+    </section>
+
+  </div>
+
+</app-window>

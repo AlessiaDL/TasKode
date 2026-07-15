@@ -17,9 +17,6 @@ import java.util.Optional;
 @Repository
 public interface TeamMemberRepository extends JpaRepository<TeamMember,Integer> {
 
-    Optional<TeamMember> findByUserAndTeam(User user,Team team);
-
-
     Optional<TeamMember> findByUserUsernameAndTeam(String username,Team team);
     Optional<TeamMember> findByUserKeycloakIdAndTeam(String keycloakId,Team team);
     List<TeamMember> findByUserKeycloakIdAndRole(String keycloakId,Role role);
