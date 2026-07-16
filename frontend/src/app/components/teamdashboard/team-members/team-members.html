@@ -1,0 +1,52 @@
+<app-window
+  title="Membri"
+  [path]="team ? team.name + '> membri' : ''"
+  [leftArrowEnabled]="false"
+  [rightArrowEnabled]="false"
+  [loading]="!team"
+  (close)="close()">
+
+  <!-- riga per ogni membro -->
+  <div *ngFor="let member of visibleMembers" class="members-row">
+    <img [src]="member.role === 'PENDING' ? 'icons/w98_envelope_closed.ico' : 'icons/utente.ico'">
+    <span class="member-name">{{member.user.username}}</span>
+
+    <!-- cambio ruolo -->
+    <ng-container *ngIf="userRole === 'OWNER' && member.role !== 'OWNER' && member.role !== 'PENDING'; else roleLabel">
+      <select class="role-select" [value]="member.role" (change)="changeRole(member, $any($event.target).value)">
+        <option value="PROJECT_MANAGER">PROJECT_MANAGER</option>
+        <option value="DEV_SENIOR">DEV_SENIOR</option>
+        <option value="DEV_JUNIOR">DEV_JUNIOR</option>
+      </select>
+    </ng-container>
+
+    <ng-template #roleLabel>
+      <span class="member-role">{{member.role}}</span>
+    </ng-template>
+
+    <!-- rimuovi membro -->
+    <img *ngIf="userRole === 'OWNER' && member.role !== 'OWNER'"
+         src="icons/wxp_240.ico" class="remove-member-icon"
+         (click)="confirmRemoveMember(member)">
+  </div>
+
+  <!-- bottone aggiungi membro -->
+  <div *ngIf="userRole=='OWNER'" class="add-member-row">
+    <button class="win-btn add-member-btn" (click)="showAddMemberPopup=true">+ Aggiungi membro</button>
+  </div>
+
+</app-window>
+
+<app-popup-are-you-sure *ngIf="showRemoveMemberPopup"
+  [message]="'Sei sicuro di voler rimuovere ' + memberToRemove?.user?.username + ' dal team?'"
+  (executeAction)="removeMember()"
+  (close)="showRemoveMemberPopup=false; memberToRemove=null">
+</app-popup-are-you-sure>
+
+<div *ngIf="showAddMemberPopup" class="add-member-popup">
+  <app-popup-add-member
+    [teamId]="team!.id"
+    (memberAdded)="showAddMemberPopup = false; reload()"
+    (undo)="showAddMemberPopup = false">
+  </app-popup-add-member>
+</div>

@@ -1,0 +1,11 @@
+<app-window
+  [title]="'Storia del progetto'"
+  [path]="team && repo ? team.name + ' > ' + repo.name + ' > history' : ''"
+  [leftArrowEnabled]="true"
+  [rightArrowEnabled]="false"
+  [loading]="!team || !repo"
+  (close)="close()"
+  (leftClick)="close()">
+
+  <app-window-history *ngIf="team && repo" type="repo" [teamId]="teamId" [repoId]="repoId"></app-window-history>
+</app-window>

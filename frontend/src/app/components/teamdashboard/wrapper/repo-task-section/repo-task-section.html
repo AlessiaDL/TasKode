@@ -1,0 +1,21 @@
+<app-window
+  [title]="task?.name || ''"
+  [path]="team && repo && task ? team.name + ' > ' + repo.name + ' > ' + task.name : ''"
+  [leftArrowEnabled]="true"
+  [rightArrowEnabled]="false"
+  [titlebarClass]="task ? 'difficulty-' + task.difficulty : ''"
+  [loading]="!task"
+  (close)="close()"
+  (leftClick)="close()">
+
+  <app-window-task-details
+    *ngIf="task"
+    [selectedTask]="task!"
+    [teamId]="teamId"
+    [userRole]="userRole"
+    [userUsername]="userUsername"
+    [repoUrl]="repo?.url"
+    [repoCancelled]="repo?.status === 'CANCELLED'"
+    (reload)="reload()">
+  </app-window-task-details>
+</app-window>

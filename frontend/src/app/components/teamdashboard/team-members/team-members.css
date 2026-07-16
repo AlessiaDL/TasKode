@@ -1,0 +1,94 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.members-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5vw;
+  padding: 1vh 0;
+  border-bottom: 1px solid #2a0a2a;
+}
+
+.members-row img {
+  width: clamp(18px, 3vh, 32px);
+  height: clamp(18px, 3vh, 32px);
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.member-name {
+  color: #000;
+  font-size: clamp(14px, 1.4vw, 18px);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.member-role {
+  margin-left: auto;
+  color: #815532;
+  font-size: clamp(13px, 1.2vw, 16px);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.add-member-row {
+  margin-top: 1vh;
+}
+
+.role-select {
+  display: inline-block;
+  margin-left: auto;
+  cursor: pointer;
+  font-size: clamp(14px, 2vh, 18px);
+  color: #000000;
+  padding: 0.6vh 1.8em 0.6vh 0.4vw;
+  height: 4vh;
+  max-width: 45%;
+  flex-shrink: 1;
+  text-overflow: ellipsis;
+}
+
+.role-select:focus {
+  background-color: #d0c8d0;
+}
+
+.remove-member-icon {
+  cursor: pointer;
+  margin-left: 0.5vw;
+}
+
+.remove-member-icon:hover {
+  outline: 1px dotted #a01818;
+}
+
+.add-member-btn {
+  width: auto;
+  height: auto;
+  font-size: clamp(13px, 1.3vw, 16px);
+  padding: 0.5vh 1.2vw;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .role-select {
+    font-size: 12px;
+    max-width: 34vw;
+    padding: 0.4vh 1.2em 0.4vh 0.3vw;
+  }
+}
+
+.add-member-popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,16 @@
+<app-window
+  title="Team history"
+  [path]="team ? team.name + ' > Team history' : ''"
+  [leftArrowEnabled]="false"
+  [rightArrowEnabled]="false"
+  [loading]="!team"
+  (close)="close()">
+  <ng-container *ngIf="team">
+    <app-window-history #hist type="team" [teamId]="team!.id" (loaded)="onHistoryLoaded()"></app-window-history>
+    <div slot="footer" class="history-pagination">
+      <button [disabled]="hist.historyPage === 0" (click)="hist.prevPage()">‹</button>
+      <span>{{ hist.historyPage + 1 }} / {{ hist.historyTotalPages }}</span>
+      <button [disabled]="hist.historyPage >= hist.historyTotalPages - 1" (click)="hist.nextPage()">›</button>
+    </div>
+  </ng-container>
+</app-window>

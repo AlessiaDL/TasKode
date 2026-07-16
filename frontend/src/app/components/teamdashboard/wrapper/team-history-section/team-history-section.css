@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1vw;
+  padding: 0.6vh 0.6vw;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(10px, 1.4vh, 16px);
+  color: #1a0a1a !important;
+  flex-shrink: 0;
+}
+
+.history-pagination span {
+  color: #1a0a1a !important;
+}
+
+.history-pagination button {
+  width: 3vh;
+  height: 3vh;
+  background: #c0c0c0 !important;
+  color: #1a0a1a !important;
+  border: 2px solid;
+  border-color: #d4d4d4 #5a5a5a #5a5a5a #d4d4d4;
+  cursor: pointer;
+  font-family: 'W95FA', monospace;
+  font-size: 2vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-pagination button:active {
+  border-color: #5a5a5a #ffffff #ffffff #5a5a5a;
+  transform: translate(1px, 1px);
+}
+
+.history-pagination button:disabled {
+  color: #1a0a1a !important;
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}

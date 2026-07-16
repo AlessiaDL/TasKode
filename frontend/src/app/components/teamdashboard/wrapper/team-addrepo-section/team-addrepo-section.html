@@ -1,0 +1,15 @@
+<app-window
+  title="Nuovo progetto"
+    [path]="team ? team.name + '> nuovo progetto' : ''"
+    [leftArrowEnabled]="false"
+    [rightArrowEnabled]="false"
+    [loading]="!team"
+    (close)="close()">
+
+  <app-window-new-repo
+    *ngIf="team"
+    [teamId]="team!.id"
+    (created)="onRepoCreated($event)">
+  </app-window-new-repo>
+
+</app-window>

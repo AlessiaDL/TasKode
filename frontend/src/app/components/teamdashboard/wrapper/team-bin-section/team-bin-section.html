@@ -1,0 +1,14 @@
+<app-window
+  title="Cestino"
+    [path]="team ? team.name + '> cestino' : ''"
+    [leftArrowEnabled]="false"
+    [rightArrowEnabled]="false"
+    [loading]="!team"
+    (close)="close()">
+
+  <app-window-bin
+    [cancelledRepositories]="cancelledRepositories"
+    (repoSelected)="openRepo($event)">
+  </app-window-bin>
+
+</app-window>

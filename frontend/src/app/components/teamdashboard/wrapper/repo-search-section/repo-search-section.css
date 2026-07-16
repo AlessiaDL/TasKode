@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  color: #1a0a1a;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(16px, 2vw, 28px);
+  margin-bottom: 1.5vh;
+}
+
+.search-result img {
+  width: clamp(28px, 4vh, 48px);
+  height: clamp(28px, 4vh, 48px);
+  image-rendering: pixelated;
+}
+
+.search-empty {
+  color: #5a5a5a;
+  font-family: 'W95FA', monospace;
+  font-size: clamp(11px, 1.2vw, 16px);
+  padding: 1vh 0;
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(160px, 15vw), 1fr));
+  gap: 1vw;
+  padding: 0.5vw;
+}

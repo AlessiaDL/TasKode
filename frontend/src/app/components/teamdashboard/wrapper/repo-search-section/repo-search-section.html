@@ -1,0 +1,23 @@
+<app-window
+  title="Search results"
+  [path]="team && repo ? team.name + ' > ' + repo.name + ' > Risultati della ricerca' : ''"
+  [leftArrowEnabled]="true"
+  [rightArrowEnabled]="false"
+  (close)="close()"
+  (leftClick)="goBack()">
+
+  <div>
+    <div class="search-result">
+      <img src="icons/w98_search_laptop_1.ico">
+      <span>{{results.length}} task trovati</span>
+    </div>
+    <div *ngIf="results.length===0" class="search-empty">Nessun risultato trovato...</div>
+    <div class="task-grid">
+        <app-task-card
+          *ngFor="let task of results"
+          [task]="task"
+          (selectedTask)="selectTask($event)">
+        </app-task-card>
+    </div>
+  </div>
+</app-window>
