@@ -54,7 +54,7 @@ public class TaskController {
     }
 
     @PostMapping("/{taskId}/approve")
-    @PreAuthorize("@teamSecurity.isOwnerSeniorPM(#teamId)")
+    @PreAuthorize("@teamSecurity.isOwnerOrPM(#teamId)")
     public ResponseEntity<ResponseMessage> approveReview(@PathVariable int taskId,
                                                       @PathVariable int teamId){
         taskService.approveReview(taskId);
@@ -62,7 +62,7 @@ public class TaskController {
     }
 
     @PostMapping("/{taskId}/reject")
-    @PreAuthorize("@teamSecurity.isOwnerSeniorPM(#teamId)")
+    @PreAuthorize("@teamSecurity.isOwnerOrPM(#teamId)")
     public ResponseEntity<ResponseMessage> rejectReview(@PathVariable int taskId,
                                                          @PathVariable int teamId){
         taskService.rejectReview(taskId);

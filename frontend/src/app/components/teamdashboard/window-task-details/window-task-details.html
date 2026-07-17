@@ -112,7 +112,7 @@
     </div>
 
     <!-- accetta o rifiuta review -->
-    <ng-container *ngIf="selectedTask.status === 'REVIEW' && (userRole === 'OWNER' || userRole === 'DEV_SENIOR' || userRole === 'PROJECT_MANAGER')">
+    <ng-container *ngIf="selectedTask.status === 'REVIEW' && (userRole === 'OWNER' || userRole === 'PROJECT_MANAGER')">
       <div class="accept-button" (click)="approveReview()">
         <img src="icons/w98_check.ico">
         <span>Accetta review</span>
