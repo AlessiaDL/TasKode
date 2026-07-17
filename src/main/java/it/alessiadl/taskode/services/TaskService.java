@@ -79,8 +79,6 @@ public class TaskService {
         task.setStatus(Status.IN_PROGRESS);
 
         taskRepository.save(task);
-
-
     }
     @Transactional
     public void goToReview(int taskId){

@@ -34,7 +34,8 @@ export class Dashboard implements OnInit{
 
   ngOnInit() {
 
-    this.userService.syncMe().subscribe(() => {
+    this.userService.syncMe().subscribe(user => {
+      this.username = user.username;
       this.loadTeams();
       this.loadInvitations();
       this.userService.getActiveTasks().subscribe(data => {
@@ -56,7 +57,6 @@ export class Dashboard implements OnInit{
   loadTeams() {
     this.teamService.getMyTeams().subscribe(data => {
       this.teamMembers = data;
-      this.username = data[0].user.username;
       this.cdr.detectChanges();
       data.forEach(m =>
         this.taskService.getActiveTasksByTeam(m.team.id).subscribe(tasks => {

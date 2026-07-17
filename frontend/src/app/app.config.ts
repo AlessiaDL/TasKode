@@ -17,7 +17,7 @@ import { routes } from './app.routes';
 import {httpErrorInterceptor} from './interceptors/http-error-interceptor';
 
 const urlCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
-  urlPattern: /^(http:\/\/localhost:8081)(\/.*)?$/i,
+  urlPattern: /^(https:\/\/localhost:8081)(\/.*)?$/i,
   bearerPrefix: 'Bearer'
 });
 

@@ -7,7 +7,7 @@ import {TeamMember} from '../models/team-member.model';
   providedIn: 'root'
 })
 export class TeamMemberService {
-  private baseUrl = 'http://localhost:8081/members';
+  private baseUrl = 'https://localhost:8081/members';
 
   constructor(private http: HttpClient) {}
   getPendingInvitations(): Observable<TeamMember[]> {

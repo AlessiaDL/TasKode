@@ -11,7 +11,7 @@ import {Team} from '../models/team.model';
   providedIn: 'root'
 })
 export class TeamService{
-  private baseUrl='http://localhost:8081/teams';
+  private baseUrl='https://localhost:8081/teams';
 
   constructor(private http: HttpClient) {}
 

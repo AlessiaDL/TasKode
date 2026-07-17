@@ -9,7 +9,7 @@ import {Task} from '../models/task.model';
 })
 export class UserService {
 
-  private baseUrl = 'http://localhost:8081/users';
+  private baseUrl = 'https://localhost:8081/users';
 
   constructor(private http: HttpClient) {}
 

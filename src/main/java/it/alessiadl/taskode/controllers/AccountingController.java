@@ -30,7 +30,6 @@ public class AccountingController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<User>> searchByUsername(
             @RequestParam String username,
             @RequestParam(defaultValue = "0") int page,
