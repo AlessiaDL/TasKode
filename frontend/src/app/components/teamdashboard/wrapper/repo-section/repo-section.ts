@@ -37,6 +37,7 @@ export class RepoSection implements OnInit {
     this.teamId = Number(this.route.parent!.parent!.snapshot.paramMap.get('id'));
     this.route.parent!.paramMap.subscribe(params => {
       this.repoId = Number(params.get('repoId'));
+      this.repo = null;
       this.reload();
     });
   }

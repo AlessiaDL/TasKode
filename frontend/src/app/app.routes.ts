@@ -2,6 +2,7 @@ import { Routes, CanActivateFn } from '@angular/router';
 import { inject } from '@angular/core';
 import Keycloak from 'keycloak-js';
 import { Landing } from './components/landing/landing';
+import { About } from './components/about/about';
 import { Dashboard } from './components/dashboard/dashboard';
 import { TeamDashboard } from './components/teamdashboard/teamdashboard'
 import { TeamMembers } from './components/teamdashboard/team-members/team-members';
@@ -26,6 +27,7 @@ const authGuard: CanActivateFn = () => {
 
 export const routes: Routes = [
   { path: '', component: Landing },
+  { path: 'about', component: About },
   { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
   {
     path: 'team/:id',
